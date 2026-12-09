@@ -11,6 +11,7 @@ import {
 
 const API = "http://localhost:8000";
 const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
+const IN_PROGRESS = ["queued", "cloning", "scanning", "parsing"];
 
 const nav = [
   { label: "Repositories", icon: Database, enabled: true },
@@ -28,32 +29,76 @@ const API_STATES = {
   offline: { dot: "bg-danger", text: "API unreachable" },
 };
 
+const STATUS = {
+  queued: { label: "Queued", style: "text-muted" },
+  cloning: { label: "Downloading", style: "text-accent" },
+  scanning: { label: "Scanning files", style: "text-accent" },
+  parsing: { label: "Parsing code", style: "text-accent" },
+  done: { label: "Ready", style: "text-ok" },
+  failed: { label: "Failed", style: "text-danger" },
+};
+
 export default function App() {
   const [api, setApi] = useState("checking");
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [repos, setRepos] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
 
+  async function loadRepos() {
+    try {
+      const res = await fetch(`${API}/repos`);
+      if (!res.ok) throw new Error("bad response");
+      setRepos(await res.json());
+      setApi("online");
+    } catch {
+      setApi("offline");
+    }
+  }
+
+  // Load the list when the page opens
   useEffect(() => {
-    fetch(`${API}/health`)
-      .then((r) => setApi(r.ok ? "online" : "offline"))
-      .catch(() => setApi("offline"));
+    loadRepos();
   }, []);
 
-  function handleSubmit(e) {
+  // While any repository is still being processed, check again every 2 seconds
+  const busy = repos.some((r) => IN_PROGRESS.includes(r.status));
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(loadRepos, 2000);
+    return () => clearInterval(timer);
+  }, [busy]);
+
+  async function handleSubmit(e) {
     e.preventDefault();
     const value = url.trim().replace(/\/$/, "");
     if (!GITHUB_URL.test(value)) {
       setError("Enter a full repository URL, for example https://github.com/pallets/flask");
       return;
     }
-    if (repos.some((r) => r.url === value)) {
-      setError("This repository is already in the list.");
-      return;
-    }
     setError("");
-    setRepos([{ url: value, status: "Queued", added: new Date() }, ...repos]);
-    setUrl("");
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API}/repos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: value }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.detail || "The server rejected this request.");
+      }
+      setUrl("");
+      await loadRepos();
+    } catch (err) {
+      setError(
+        err.message === "Failed to fetch"
+          ? "Cannot reach the API. Is the backend running?"
+          : err.message
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const state = API_STATES[api];
@@ -105,9 +150,10 @@ export default function App() {
               />
               <button
                 type="submit"
-                className="h-9 rounded-md bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover"
+                disabled={submitting}
+                className="h-9 rounded-md bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Analyze
+                {submitting ? "Starting..." : "Analyze"}
               </button>
             </form>
             {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
@@ -127,25 +173,36 @@ export default function App() {
                   <tr className="border-b border-line text-xs text-muted">
                     <th className="px-5 py-2 font-medium">Repository</th>
                     <th className="px-5 py-2 font-medium">Status</th>
+                    <th className="px-5 py-2 text-right font-medium">Files</th>
+                    <th className="px-5 py-2 text-right font-medium">Chunks</th>
                     <th className="px-5 py-2 font-medium">Added</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {repos.map((r) => (
-                    <tr key={r.url} className="border-b border-line last:border-0 hover:bg-canvas">
-                      <td className="px-5 py-2.5 font-mono text-[12.5px]">
-                        {r.url.replace("https://github.com/", "")}
-                      </td>
-                      <td className="px-5 py-2.5">
-                        <span className="rounded border border-line px-2 py-0.5 text-xs text-muted">
-                          {r.status}
-                        </span>
-                      </td>
-                      <td className="px-5 py-2.5 text-muted">
-                        {r.added.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </td>
-                    </tr>
-                  ))}
+                  {repos.map((r) => {
+                    const s = STATUS[r.status] || STATUS.queued;
+                    return (
+                      <tr key={r.id} className="border-b border-line last:border-0 hover:bg-canvas">
+                        <td className="px-5 py-2.5 font-mono text-[12.5px]">{r.name}</td>
+                        <td className="px-5 py-2.5">
+                          <span
+                            title={r.error || undefined}
+                            className={`rounded border border-line px-2 py-0.5 text-xs ${s.style}`}
+                          >
+                            {s.label}
+                          </span>
+                        </td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-muted">{r.files}</td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-muted">{r.chunks}</td>
+                        <td className="px-5 py-2.5 text-muted">
+                          {new Date(r.created_at).toLocaleString([], {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             )}
