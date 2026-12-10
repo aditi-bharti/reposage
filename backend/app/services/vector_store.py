@@ -74,4 +74,4 @@ def search(repo_id: int, question: str, k: int = 5) -> list[tuple[float, dict]]:
         limit=k,
         with_payload=True,
     )
-    return [(point.score, point.payload) for point in result.points]
+    return [(point.score, {**point.payload, "id": point.id}) for point in result.points]

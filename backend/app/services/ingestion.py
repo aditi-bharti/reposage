@@ -3,6 +3,7 @@ from app.models import Chunk, Repository, SourceFile
 from app.services.chunker import make_chunks
 from app.services.file_scanner import scan_repo
 from app.services.repo_cloner import clone_or_update, repo_folder_name
+from app.services.vector_store import index_repo
 
 # Creates the three lists in the database file if they do not exist yet
 Base.metadata.create_all(engine)
@@ -65,6 +66,8 @@ def ingest_repo(repo_id: int) -> None:
                         )
                     )
             db.commit()
+            _set_status(db, repo, "indexing")
+            index_repo(repo.id)
             _set_status(db, repo, "done")
         except Exception as exc:
             db.rollback()

@@ -11,8 +11,7 @@ from app.services.ingestion import create_repository, ingest_repo
 router = APIRouter(prefix="/repos", tags=["repositories"])
 
 GITHUB_URL = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+/?$")
-IN_PROGRESS = {"queued", "cloning", "scanning", "parsing"}
-
+IN_PROGRESS = {"queued", "cloning", "scanning", "parsing", "indexing"}
 
 class AnalyzeRequest(BaseModel):
     url: str

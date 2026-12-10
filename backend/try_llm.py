@@ -4,6 +4,6 @@ from app.services.llm_client import ask_llm
 print("Model:", GEMINI_MODEL)
 answer = ask_llm(
     "You are a helpful assistant. Answer in one short sentence.",
-    "What is a Python function?",
+    "What is a Python list?",
 )
 print(answer)
