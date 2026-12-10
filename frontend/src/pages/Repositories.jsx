@@ -1,0 +1,157 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import PageHeader from "../components/PageHeader";
+import { analyzeRepo, listRepos } from "../api";
+
+const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
+const IN_PROGRESS = ["queued", "cloning", "scanning", "parsing", "indexing"];
+
+const STATUS = {
+  queued: { label: "Queued", style: "text-muted" },
+  cloning: { label: "Downloading", style: "text-accent" },
+  scanning: { label: "Scanning files", style: "text-accent" },
+  parsing: { label: "Parsing code", style: "text-accent" },
+  indexing: { label: "Indexing", style: "text-accent" },
+  done: { label: "Ready", style: "text-ok" },
+  failed: { label: "Failed", style: "text-danger" },
+};
+
+export default function Repositories() {
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [repos, setRepos] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function loadRepos() {
+    try {
+      setRepos(await listRepos());
+    } catch {
+      /* the sidebar already shows when the API is down */
+    }
+  }
+
+  useEffect(() => {
+    loadRepos();
+  }, []);
+
+  // While any repository is still being processed, check again every 2 seconds
+  const busy = repos.some((r) => IN_PROGRESS.includes(r.status));
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(loadRepos, 2000);
+    return () => clearInterval(timer);
+  }, [busy]);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const value = url.trim().replace(/\/$/, "");
+    if (!GITHUB_URL.test(value)) {
+      setError("Enter a full repository URL, for example https://github.com/pallets/flask");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    try {
+      await analyzeRepo(value);
+      setUrl("");
+      await loadRepos();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title="Repositories" />
+      <div className="flex-1 overflow-auto">
+        <div className="mx-auto max-w-4xl space-y-6 px-6 py-6">
+          <section className="rounded-lg border border-line bg-surface p-5">
+            <h2 className="text-sm font-semibold">Analyze a repository</h2>
+            <p className="mt-1 text-[13px] text-muted">
+              Public GitHub repositories written in Python or Java are supported.
+            </p>
+            <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
+              <input
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://github.com/owner/repository"
+                spellCheck={false}
+                className="h-9 flex-1 rounded-md border border-line-strong bg-surface px-3 font-mono text-[13px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-9 rounded-md bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? "Starting..." : "Analyze"}
+              </button>
+            </form>
+            {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
+          </section>
+
+          <section className="rounded-lg border border-line bg-surface">
+            <div className="border-b border-line px-5 py-3 text-sm font-semibold">
+              Analyzed repositories
+            </div>
+            {repos.length === 0 ? (
+              <p className="px-5 py-10 text-center text-[13px] text-muted">
+                No repositories yet. Enter a GitHub URL above to begin.
+              </p>
+            ) : (
+              <table className="w-full text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-line text-xs text-muted">
+                    <th className="px-5 py-2 font-medium">Repository</th>
+                    <th className="px-5 py-2 font-medium">Status</th>
+                    <th className="px-5 py-2 text-right font-medium">Files</th>
+                    <th className="px-5 py-2 text-right font-medium">Chunks</th>
+                    <th className="px-5 py-2 font-medium">Added</th>
+                    <th className="px-5 py-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {repos.map((r) => {
+                    const s = STATUS[r.status] || STATUS.queued;
+                    return (
+                      <tr key={r.id} className="border-b border-line last:border-0 hover:bg-canvas">
+                        <td className="px-5 py-2.5 font-mono text-[12.5px]">{r.name}</td>
+                        <td className="px-5 py-2.5">
+                          <span
+                            title={r.error || undefined}
+                            className={`rounded border border-line px-2 py-0.5 text-xs ${s.style}`}
+                          >
+                            {s.label}
+                          </span>
+                        </td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-muted">{r.files}</td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-muted">{r.chunks}</td>
+                        <td className="px-5 py-2.5 text-muted">
+                          {new Date(r.created_at).toLocaleString([], {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </td>
+                        <td className="px-5 py-2.5 text-right">
+                          {r.status === "done" && (
+                            <Link
+                              to={`/repos/${r.id}/chat`}
+                              className="font-medium text-accent hover:underline"
+                            >
+                              Open chat
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

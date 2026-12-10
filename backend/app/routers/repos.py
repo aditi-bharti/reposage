@@ -51,8 +51,12 @@ def analyze(body: AnalyzeRequest, background_tasks: BackgroundTasks):
         return repo_to_dict(db, db.get(Repository, repo_id))
 
 
-@router.get("")
-def list_repos():
+
+
+@router.get("/{repo_id}")
+def get_repo(repo_id: int):
     with SessionLocal() as db:
-        repos = db.query(Repository).order_by(Repository.created_at.desc()).all()
-        return [repo_to_dict(db, r) for r in repos]
+        repo = db.get(Repository, repo_id)
+        if repo is None:
+            raise HTTPException(status_code=404, detail="Repository not found.")
+        return repo_to_dict(db, repo)

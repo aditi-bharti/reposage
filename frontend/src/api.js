@@ -1,0 +1,29 @@
+export const API = "http://localhost:8000";
+
+async function request(path, options) {
+  let res;
+  try {
+    res = await fetch(`${API}${path}`, options);
+  } catch {
+    throw new Error("Cannot reach the API. Is the backend running?");
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(
+      typeof data.detail === "string" ? data.detail : `Request failed (${res.status})`
+    );
+  }
+  return res.json();
+}
+
+const jsonPost = (body) => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const listRepos = () => request("/repos");
+export const getRepo = (id) => request(`/repos/${id}`);
+export const analyzeRepo = (url) => request("/repos", jsonPost({ url }));
+export const askQuestion = (repoId, question) =>
+  request("/chat", jsonPost({ repo_id: repoId, question }));
