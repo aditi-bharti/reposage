@@ -20,19 +20,32 @@ export default function Repositories() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [repos, setRepos] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [listError, setListError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function loadRepos() {
     try {
       setRepos(await listRepos());
-    } catch {
-      /* the sidebar already shows when the API is down */
+      setListError("");
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setLoaded(true);
     }
   }
 
+  // Load the list when the page opens
   useEffect(() => {
     loadRepos();
   }, []);
+
+  // If loading failed (for example the backend was still starting), retry every 3 seconds
+  useEffect(() => {
+    if (!listError) return;
+    const timer = setInterval(loadRepos, 3000);
+    return () => clearInterval(timer);
+  }, [listError]);
 
   // While any repository is still being processed, check again every 2 seconds
   const busy = repos.some((r) => IN_PROGRESS.includes(r.status));
@@ -95,7 +108,15 @@ export default function Repositories() {
             <div className="border-b border-line px-5 py-3 text-sm font-semibold">
               Analyzed repositories
             </div>
-            {repos.length === 0 ? (
+
+            {!loaded ? (
+              <p className="px-5 py-10 text-center text-[13px] text-muted">Loading...</p>
+            ) : listError ? (
+              <div className="px-5 py-10 text-center text-[13px]">
+                <p className="text-danger">Could not load the list: {listError}</p>
+                <p className="mt-1 text-muted">Trying again automatically.</p>
+              </div>
+            ) : repos.length === 0 ? (
               <p className="px-5 py-10 text-center text-[13px] text-muted">
                 No repositories yet. Enter a GitHub URL above to begin.
               </p>

@@ -13,6 +13,7 @@ router = APIRouter(prefix="/repos", tags=["repositories"])
 GITHUB_URL = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+/?$")
 IN_PROGRESS = {"queued", "cloning", "scanning", "parsing", "indexing"}
 
+
 class AnalyzeRequest(BaseModel):
     url: str
 
@@ -51,6 +52,11 @@ def analyze(body: AnalyzeRequest, background_tasks: BackgroundTasks):
         return repo_to_dict(db, db.get(Repository, repo_id))
 
 
+@router.get("")
+def list_repos():
+    with SessionLocal() as db:
+        repos = db.query(Repository).order_by(Repository.created_at.desc()).all()
+        return [repo_to_dict(db, r) for r in repos]
 
 
 @router.get("/{repo_id}")
