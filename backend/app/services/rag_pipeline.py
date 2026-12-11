@@ -15,8 +15,8 @@ Rules:
 CITATION = re.compile(r"\[([^\[\]:]+):(\d+)-(\d+)\]")
 
 
-def answer_question(repo_id: int, question: str, k: int = 6) -> dict:
-    hits = search(repo_id, question, k=k)
+def answer_question(repo_id: int, question: str, k: int = 6, include_tests: bool = False) -> dict:
+    hits = search(repo_id, question, k=k, include_tests=include_tests)
     ids = [payload["id"] for _, payload in hits]
 
     with SessionLocal() as db:

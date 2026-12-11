@@ -13,6 +13,7 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 class ChatRequest(BaseModel):
     repo_id: int
     question: str
+    include_tests: bool = False
 
 
 @router.post("")
@@ -37,7 +38,7 @@ def chat(body: ChatRequest):
         )
 
     try:
-        return answer_question(repo.id, question)
+        return answer_question(repo.id, question, include_tests=body.include_tests)
     except LLMError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     except Exception as exc:
