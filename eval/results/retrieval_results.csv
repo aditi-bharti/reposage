@@ -1,0 +1,4 @@
+setup,questions,hit@1 %,hit@3 %,hit@5 %
+"fixed-size chunks, vector search",22,63.6,77.3,81.8
+"function chunks, vector search",22,63.6,86.4,90.9
+"function chunks, no test files, vector search",22,68.2,95.5,100.0
