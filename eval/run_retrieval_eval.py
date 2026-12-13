@@ -14,11 +14,19 @@ from app.db import SessionLocal  # noqa: E402
 from app.models import Chunk, Repository, SourceFile  # noqa: E402
 from app.services.chunker import fixed_size_chunks  # noqa: E402
 from app.services.embeddings import EMBEDDING_SIZE, embed_query, embed_texts  # noqa: E402
+from app.services.keyword_search import KeywordIndex, reciprocal_rank_fusion  # noqa: E402
 from app.services.repo_cloner import REPOS_DIR, repo_folder_name  # noqa: E402
 
 CACHE_FILE = ROOT / "data" / "eval_embeddings.pkl"
 RESULTS_FILE = ROOT / "eval" / "results" / "retrieval_results.csv"
 KS = (1, 3, 5)
+
+NAMES = [
+    "fixed-size chunks, vector search",
+    "function chunks, vector search",
+    "function chunks, no test files, vector search",
+    "function chunks, no test files, hybrid search",
+]
 
 cache = pickle.loads(CACHE_FILE.read_bytes()) if CACHE_FILE.exists() else {}
 
@@ -72,9 +80,14 @@ def build_index(items):
     return client
 
 
-def top_files(client, question, k=5):
-    result = client.query_points("eval", query=embed_query(question), limit=k, with_payload=True)
-    return [p.payload["file_path"] for p in result.points]
+def ranked_files(client, keyword, items, question, mode, k=5):
+    vector_hits = client.query_points(
+        "eval", query=embed_query(question), limit=30 if mode == "hybrid" else k, with_payload=True
+    ).points
+    if mode == "vector":
+        return [p.payload["file_path"] for p in vector_hits]
+    fused = reciprocal_rank_fusion([[p.id for p in vector_hits], keyword.top(question, 30)])[:k]
+    return [items[i][0] for i in fused]
 
 
 def main():
@@ -83,12 +96,7 @@ def main():
     for q in questions:
         by_repo[q["repo"]].append(q)
 
-    setups = [
-        "fixed-size chunks, vector search",
-        "function chunks, vector search",
-        "function chunks, no test files, vector search",
-    ]
-    hits = {s: {k: 0 for k in KS} for s in setups}
+    hits = {name: {k: 0 for k in KS} for name in NAMES}
     misses = []
     total = 0
 
@@ -105,16 +113,26 @@ def main():
                 if f not in known:
                     print(f"WARNING: expected file not found in {url}: {f}")
 
-        for setup, items in zip(setups, [baseline, smart, smart_no_tests]):
-            print(f"  building index: {setup} ({len(items)} pieces)")
-            client = build_index(items)
+        setups = [
+            (NAMES[0], baseline, "vector"),
+            (NAMES[1], smart, "vector"),
+            (NAMES[2], smart_no_tests, "vector"),
+            (NAMES[3], smart_no_tests, "hybrid"),
+        ]
+        built = {}
+        for name, items, mode in setups:
+            if id(items) not in built:
+                print(f"  building index for: {name} ({len(items)} pieces)")
+                built[id(items)] = (build_index(items), KeywordIndex([t for _, t in items]))
+            client, keyword = built[id(items)]
+
             for q in qs:
-                found = top_files(client, q["question"])
+                found = ranked_files(client, keyword, items, q["question"], mode)
                 expected = set(q["expected_files"])
                 for k in KS:
                     if any(f in expected for f in found[:k]):
-                        hits[setup][k] += 1
-                if setup == setups[-1] and not any(f in expected for f in found):
+                        hits[name][k] += 1
+                if name == NAMES[-1] and not any(f in expected for f in found):
                     misses.append((q["question"], sorted(expected)[:2], found[:3]))
         total += len(qs)
 
@@ -123,12 +141,12 @@ def main():
         return
 
     print(f"\nQuestions: {total}\n")
-    print(f"{'Setup':<48}" + "".join(f"hit@{k:<6}" for k in KS))
+    print(f"{'Setup':<50}" + "".join(f"hit@{k:<6}" for k in KS))
     rows = []
-    for s in setups:
-        pct = [100 * hits[s][k] / total for k in KS]
-        print(f"{s:<48}" + "".join(f"{p:>5.0f}%   " for p in pct))
-        rows.append([s, total] + [round(p, 1) for p in pct])
+    for name in NAMES:
+        pct = [100 * hits[name][k] / total for k in KS]
+        print(f"{name:<50}" + "".join(f"{p:>5.0f}%   " for p in pct))
+        rows.append([name, total] + [round(p, 1) for p in pct])
 
     RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS_FILE.open("w", newline="", encoding="utf-8") as fh:
@@ -138,7 +156,7 @@ def main():
     print(f"\nSaved to {RESULTS_FILE}")
 
     if misses:
-        print("\nQuestions the best setup still missed in the top 5:")
+        print("\nQuestions the hybrid setup still missed in the top 5:")
         for question, expected, found in misses:
             print(f"- {question}\n    expected: {expected}\n    found:    {found}")
 
