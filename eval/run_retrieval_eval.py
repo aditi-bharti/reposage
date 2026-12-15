@@ -19,6 +19,7 @@ from app.services.repo_cloner import REPOS_DIR, repo_folder_name  # noqa: E402
 
 CACHE_FILE = ROOT / "data" / "eval_embeddings.pkl"
 RESULTS_FILE = ROOT / "eval" / "results" / "retrieval_results.csv"
+BY_REPO_FILE = ROOT / "eval" / "results" / "retrieval_by_repo.csv"
 KS = (1, 3, 5)
 
 NAMES = [
@@ -27,6 +28,7 @@ NAMES = [
     "function chunks, no test files, vector search",
     "function chunks, no test files, hybrid search",
 ]
+BEST = NAMES[2]
 
 cache = pickle.loads(CACHE_FILE.read_bytes()) if CACHE_FILE.exists() else {}
 
@@ -90,6 +92,10 @@ def ranked_files(client, keyword, items, question, mode, k=5):
     return [items[i][0] for i in fused]
 
 
+def short(url):
+    return url.rstrip("/").split("/")[-1]
+
+
 def main():
     questions = json.loads((ROOT / "eval" / "questions.json").read_text(encoding="utf-8"))
     by_repo = defaultdict(list)
@@ -97,6 +103,8 @@ def main():
         by_repo[q["repo"]].append(q)
 
     hits = {name: {k: 0 for k in KS} for name in NAMES}
+    repo_hits = defaultdict(lambda: {name: {k: 0 for k in KS} for name in NAMES})
+    repo_total = {}
     misses = []
     total = 0
 
@@ -122,7 +130,7 @@ def main():
         built = {}
         for name, items, mode in setups:
             if id(items) not in built:
-                print(f"  building index for: {name} ({len(items)} pieces)")
+                print(f"  building index for: {short(url)}: {name} ({len(items)} pieces)")
                 built[id(items)] = (build_index(items), KeywordIndex([t for _, t in items]))
             client, keyword = built[id(items)]
 
@@ -132,8 +140,10 @@ def main():
                 for k in KS:
                     if any(f in expected for f in found[:k]):
                         hits[name][k] += 1
-                if name == NAMES[-1] and not any(f in expected for f in found):
-                    misses.append((q["question"], sorted(expected)[:2], found[:3]))
+                        repo_hits[url][name][k] += 1
+                if name == BEST and not any(f in expected for f in found):
+                    misses.append((short(url), q["question"], sorted(expected)[:2], found[:3]))
+        repo_total[url] = len(qs)
         total += len(qs)
 
     if total == 0:
@@ -148,17 +158,33 @@ def main():
         print(f"{name:<50}" + "".join(f"{p:>5.0f}%   " for p in pct))
         rows.append([name, total] + [round(p, 1) for p in pct])
 
+    print("\nBy repository (correct / questions):")
+    by_repo_rows = []
+    for k in (1, 5):
+        print(f"\n  hit@{k}")
+        for name in NAMES:
+            cells = [
+                f"{short(u)} {repo_hits[u][name][k]}/{repo_total[u]}" for u in repo_total
+            ]
+            print(f"  {name:<48}" + "   ".join(cells))
+            for u in repo_total:
+                by_repo_rows.append([name, short(u), k, repo_hits[u][name][k], repo_total[u]])
+
     RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS_FILE.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         writer.writerow(["setup", "questions", "hit@1 %", "hit@3 %", "hit@5 %"])
         writer.writerows(rows)
+    with BY_REPO_FILE.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["setup", "repository", "k", "correct", "questions"])
+        writer.writerows(by_repo_rows)
     print(f"\nSaved to {RESULTS_FILE}")
 
     if misses:
-        print("\nQuestions the hybrid setup still missed in the top 5:")
-        for question, expected, found in misses:
-            print(f"- {question}\n    expected: {expected}\n    found:    {found}")
+        print(f"\nQuestions the best setup missed in the top 5 ({BEST}):")
+        for repo, question, expected, found in misses:
+            print(f"- [{repo}] {question}\n    expected: {expected}\n    found:    {found}")
 
 
 main()

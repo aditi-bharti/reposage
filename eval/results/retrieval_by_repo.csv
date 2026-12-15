@@ -1,0 +1,25 @@
+setup,repository,k,correct,questions
+"fixed-size chunks, vector search",flask,1,14,22
+"fixed-size chunks, vector search",requests,1,11,15
+"fixed-size chunks, vector search",gson,1,6,16
+"function chunks, vector search",flask,1,14,22
+"function chunks, vector search",requests,1,12,15
+"function chunks, vector search",gson,1,6,16
+"function chunks, no test files, vector search",flask,1,15,22
+"function chunks, no test files, vector search",requests,1,15,15
+"function chunks, no test files, vector search",gson,1,9,16
+"function chunks, no test files, hybrid search",flask,1,14,22
+"function chunks, no test files, hybrid search",requests,1,13,15
+"function chunks, no test files, hybrid search",gson,1,9,16
+"fixed-size chunks, vector search",flask,5,18,22
+"fixed-size chunks, vector search",requests,5,15,15
+"fixed-size chunks, vector search",gson,5,10,16
+"function chunks, vector search",flask,5,20,22
+"function chunks, vector search",requests,5,15,15
+"function chunks, vector search",gson,5,11,16
+"function chunks, no test files, vector search",flask,5,22,22
+"function chunks, no test files, vector search",requests,5,15,15
+"function chunks, no test files, vector search",gson,5,15,16
+"function chunks, no test files, hybrid search",flask,5,20,22
+"function chunks, no test files, hybrid search",requests,5,15,15
+"function chunks, no test files, hybrid search",gson,5,13,16
