@@ -1,0 +1,21 @@
+experiment,model,pr_auc,roc_auc,precision@10,precision@20,recall@20,buggy_share,test_rows
+Time split (newest 4 cutoffs per repo),Baseline: churn,0.272,0.69,0.352,0.277,0.783,0.139,742
+Time split (newest 4 cutoffs per repo),Logistic Regression,0.281,0.683,0.342,0.312,0.829,0.139,742
+Time split (newest 4 cutoffs per repo),Random Forest,0.309,0.701,0.382,0.307,0.817,0.139,742
+Time split (newest 4 cutoffs per repo),XGBoost,0.318,0.713,0.382,0.302,0.808,0.139,742
+Leave-one-repo-out: google__gson,Baseline: churn,0.286,0.725,0.397,0.348,0.522,0.138,3547
+Leave-one-repo-out: google__gson,Logistic Regression,0.382,0.742,0.45,0.365,0.554,0.138,3547
+Leave-one-repo-out: google__gson,Random Forest,0.35,0.752,0.42,0.328,0.492,0.138,3547
+Leave-one-repo-out: google__gson,XGBoost,0.289,0.718,0.367,0.305,0.453,0.138,3547
+Leave-one-repo-out: pallets__flask,Baseline: churn,0.404,0.751,0.42,0.308,0.836,0.187,1287
+Leave-one-repo-out: pallets__flask,Logistic Regression,0.453,0.759,0.447,0.312,0.832,0.187,1287
+Leave-one-repo-out: pallets__flask,Random Forest,0.458,0.776,0.407,0.32,0.86,0.187,1287
+Leave-one-repo-out: pallets__flask,XGBoost,0.459,0.779,0.417,0.307,0.838,0.187,1287
+Leave-one-repo-out: pallets__itsdangerous,Baseline: churn,0.161,0.605,0.347,0.343,1.0,0.112,196
+Leave-one-repo-out: pallets__itsdangerous,Logistic Regression,0.348,0.712,0.338,0.343,1.0,0.112,196
+Leave-one-repo-out: pallets__itsdangerous,Random Forest,0.356,0.666,0.338,0.343,1.0,0.112,196
+Leave-one-repo-out: pallets__itsdangerous,XGBoost,0.3,0.687,0.347,0.343,1.0,0.112,196
+Leave-one-repo-out: psf__requests,Baseline: churn,0.339,0.711,0.359,0.248,0.831,0.149,1367
+Leave-one-repo-out: psf__requests,Logistic Regression,0.516,0.796,0.389,0.263,0.849,0.149,1367
+Leave-one-repo-out: psf__requests,Random Forest,0.435,0.78,0.4,0.287,0.886,0.149,1367
+Leave-one-repo-out: psf__requests,XGBoost,0.472,0.771,0.396,0.285,0.883,0.149,1367

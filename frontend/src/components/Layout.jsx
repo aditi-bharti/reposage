@@ -14,8 +14,7 @@ import { API, getRepo } from "../api";
 const repoNav = [
   { label: "Chat", icon: MessageSquare, path: "chat" },
   { label: "Dependency graph", icon: Network, path: "graph" },
-  { label: "Risk", icon: ShieldAlert },
-  { label: "Quality", icon: Activity, path: "quality" },
+  { label: "Risk", icon: ShieldAlert, path: "risk" },  { label: "Quality", icon: Activity, path: "quality" },
   { label: "Documentation", icon: FileText },
   { label: "Pull requests", icon: GitPullRequest },
 ];

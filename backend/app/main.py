@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, graph, quality, repos
-
+from app.routers import chat, graph, quality, repos, risk
 app = FastAPI(title="RepoSage API")
 
 # Allows the website (which runs on port 5173) to talk to this server
@@ -17,7 +16,7 @@ app.include_router(repos.router)
 app.include_router(chat.router)
 app.include_router(graph.router)
 app.include_router(quality.router)
-
+app.include_router(risk.router)
 
 @app.get("/health")
 def health():

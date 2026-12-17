@@ -63,4 +63,5 @@ def main():
     print(f"Saved to {OUT_FILE}")
 
 
-main()
+if __name__ == "__main__":
+    main()
