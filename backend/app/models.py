@@ -46,3 +46,15 @@ class Chunk(Base):
     end_line: Mapped[int]
     code: Mapped[str] = mapped_column(Text)
     embed_text: Mapped[str] = mapped_column(Text)
+
+
+class FileEdge(Base):
+    """One arrow of the dependency graph: the source file uses the target file."""
+
+    __tablename__ = "file_edges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repo_id: Mapped[int] = mapped_column(index=True)
+    source: Mapped[str]
+    target: Mapped[str]
+    kind: Mapped[str]

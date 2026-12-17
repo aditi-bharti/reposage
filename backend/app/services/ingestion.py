@@ -1,11 +1,12 @@
 from app.db import Base, SessionLocal, engine
-from app.models import Chunk, Repository, SourceFile
+from app.models import Chunk, FileEdge, Repository, SourceFile
 from app.services.chunker import make_chunks
+from app.services.dependency_graph import FileInfo, build_edges
 from app.services.file_scanner import scan_repo
-from app.services.repo_cloner import clone_or_update, repo_folder_name
+from app.services.repo_cloner import REPOS_DIR, clone_or_update, repo_folder_name
 from app.services.vector_store import index_repo
 
-# Creates the three lists in the database file if they do not exist yet
+# Creates the lists (tables) in the database file if they do not exist yet
 Base.metadata.create_all(engine)
 
 
@@ -26,6 +27,25 @@ def create_repository(url: str) -> int:
 def _set_status(db, repo, status):
     repo.status = status
     db.commit()
+
+
+def rebuild_graph(repo_id: int) -> int:
+    """Works out which file uses which and stores the result. Returns the number of edges."""
+    with SessionLocal() as db:
+        repo = db.get(Repository, repo_id)
+        folder = REPOS_DIR / repo_folder_name(repo.url)
+        infos = []
+        for f in db.query(SourceFile).filter_by(repo_id=repo_id).all():
+            try:
+                text = (folder / f.path).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            infos.append(FileInfo(f.path, f.language, text, f.is_test))
+        edges = build_edges(infos)
+        db.query(FileEdge).filter_by(repo_id=repo_id).delete()
+        db.add_all(FileEdge(repo_id=repo_id, source=s, target=t, kind=k) for s, t, k in edges)
+        db.commit()
+        return len(edges)
 
 
 def ingest_repo(repo_id: int) -> None:
@@ -66,6 +86,7 @@ def ingest_repo(repo_id: int) -> None:
                         )
                     )
             db.commit()
+            rebuild_graph(repo.id)
             _set_status(db, repo, "indexing")
             index_repo(repo.id)
             _set_status(db, repo, "done")
