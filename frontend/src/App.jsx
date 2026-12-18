@@ -5,6 +5,7 @@ import Graph from "./pages/Graph";
 import Quality from "./pages/Quality";
 import Repositories from "./pages/Repositories";
 import Risk from "./pages/Risk";
+import Pulls from "./pages/Pulls";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/repos/:repoId/graph" element={<Graph />} />
         <Route path="/repos/:repoId/quality" element={<Quality />} />
         <Route path="/repos/:repoId/risk" element={<Risk />} />
+        <Route path="/repos/:repoId/pulls" element={<Pulls />} />
         <Route
           path="*"
           element={<div className="p-6 text-[13px] text-muted">Page not found.</div>}

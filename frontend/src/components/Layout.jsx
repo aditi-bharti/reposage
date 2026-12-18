@@ -15,8 +15,8 @@ const repoNav = [
   { label: "Chat", icon: MessageSquare, path: "chat" },
   { label: "Dependency graph", icon: Network, path: "graph" },
   { label: "Risk", icon: ShieldAlert, path: "risk" },  { label: "Quality", icon: Activity, path: "quality" },
-  { label: "Documentation", icon: FileText },
-  { label: "Pull requests", icon: GitPullRequest },
+  { label: "Documentation", icon: FileText, path: "documentation" },
+  { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
 ];
 
 const API_STATES = {
