@@ -12,6 +12,7 @@ import {
   ListOrdered,
   MessageSquare,
   Network,
+  Search,
   ShieldAlert,
 } from "lucide-react";
 import { API, getRepo } from "../api";
@@ -19,13 +20,14 @@ import { API, getRepo } from "../api";
 const repoNav = [
   { label: "Overview", icon: LayoutDashboard, path: "overview" },
   { label: "Chat", icon: MessageSquare, path: "chat" },
+  { label: "Search", icon: Search, path: "search" },
   { label: "Dependency graph", icon: Network, path: "graph" },
   { label: "Risk", icon: ShieldAlert, path: "risk" },
   { label: "Fix first", icon: ListOrdered, path: "fix-first" },
   { label: "Function risk", icon: Braces, path: "functions" },
   { label: "Quality", icon: Activity, path: "quality" },
   { label: "Documentation", icon: FileText, path: "docs" },
-  { label: "Onboarding", icon: BookOpen, path: "onboarding" },
+  { label: "Onboarding guide", icon: BookOpen, path: "onboarding" },
   { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
 ];
 

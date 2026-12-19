@@ -38,3 +38,5 @@ export const rerunRisk = (repoId) => request(`/risk/${repoId}/run`, { method: "P
 export const getFixFirst = (repoId) => request(`/fix-first/${repoId}`);
 export const getFunctionRisk = (repoId) => request(`/function-risk/${repoId}`);
 export const getOnboarding = (repoId) => request(`/onboarding/${repoId}`);
+export const searchCode = (repoId, q, includeTests = false) =>
+  request(`/search/${repoId}?q=${encodeURIComponent(q)}&include_tests=${includeTests}`);

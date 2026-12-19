@@ -6,12 +6,13 @@ import FixFirst from "./pages/FixFirst";
 import FunctionRisk from "./pages/FunctionRisk";
 import Graph from "./pages/Graph";
 import Home from "./pages/Home";
+import Onboarding from "./pages/Onboarding";
 import Overview from "./pages/Overview";
 import Pulls from "./pages/Pulls";
 import Quality from "./pages/Quality";
 import Repositories from "./pages/Repositories";
 import Risk from "./pages/Risk";
-import Onboarding from "./pages/Onboarding";
+import Search from "./pages/Search";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/repositories" element={<Repositories />} />
         <Route path="/repos/:repoId/overview" element={<Overview />} />
         <Route path="/repos/:repoId/chat" element={<Chat />} />
+        <Route path="/repos/:repoId/search" element={<Search />} />
         <Route path="/repos/:repoId/graph" element={<Graph />} />
         <Route path="/repos/:repoId/quality" element={<Quality />} />
         <Route path="/repos/:repoId/risk" element={<Risk />} />
