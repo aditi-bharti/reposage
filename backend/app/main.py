@@ -1,7 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, documentation, graph, overview, pulls, quality, repos, risk
+from app.routers import (
+    chat,
+    documentation,
+    fixfirst,
+    graph,
+    overview,
+    pulls,
+    quality,
+    repos,
+    risk,
+)
 
 app = FastAPI(title="RepoSage API")
 
@@ -21,6 +31,7 @@ app.include_router(risk.router)
 app.include_router(pulls.router)
 app.include_router(documentation.router)
 app.include_router(overview.router)
+app.include_router(fixfirst.router)
 
 
 @app.get("/health")

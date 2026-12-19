@@ -1,14 +1,15 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Chat from "./pages/Chat";
+import Docs from "./pages/Docs";
+import FixFirst from "./pages/FixFirst";
 import Graph from "./pages/Graph";
 import Home from "./pages/Home";
+import Overview from "./pages/Overview";
+import Pulls from "./pages/Pulls";
 import Quality from "./pages/Quality";
 import Repositories from "./pages/Repositories";
 import Risk from "./pages/Risk";
-import Pulls from "./pages/Pulls";
-import Docs from "./pages/Docs";
-import Overview from "./pages/Overview";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/repos/:repoId/graph" element={<Graph />} />
         <Route path="/repos/:repoId/quality" element={<Quality />} />
         <Route path="/repos/:repoId/risk" element={<Risk />} />
+        <Route path="/repos/:repoId/fix-first" element={<FixFirst />} />
         <Route path="/repos/:repoId/pulls" element={<Pulls />} />
         <Route path="/repos/:repoId/docs" element={<Docs />} />
         <Route
