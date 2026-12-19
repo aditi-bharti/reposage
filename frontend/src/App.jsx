@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import Chat from "./pages/Chat";
 import Docs from "./pages/Docs";
 import FixFirst from "./pages/FixFirst";
+import FunctionRisk from "./pages/FunctionRisk";
 import Graph from "./pages/Graph";
 import Home from "./pages/Home";
 import Overview from "./pages/Overview";
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/repos/:repoId/quality" element={<Quality />} />
         <Route path="/repos/:repoId/risk" element={<Risk />} />
         <Route path="/repos/:repoId/fix-first" element={<FixFirst />} />
+        <Route path="/repos/:repoId/functions" element={<FunctionRisk />} />
         <Route path="/repos/:repoId/pulls" element={<Pulls />} />
         <Route path="/repos/:repoId/docs" element={<Docs />} />
         <Route

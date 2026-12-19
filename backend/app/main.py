@@ -5,6 +5,7 @@ from app.routers import (
     chat,
     documentation,
     fixfirst,
+    functionrisk,
     graph,
     overview,
     pulls,
@@ -32,6 +33,7 @@ app.include_router(pulls.router)
 app.include_router(documentation.router)
 app.include_router(overview.router)
 app.include_router(fixfirst.router)
+app.include_router(functionrisk.router)
 
 
 @app.get("/health")

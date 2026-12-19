@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useMatch } from "react-router-dom";
 import {
   Activity,
+  Braces,
   Database,
   FileText,
   GitPullRequest,
@@ -20,6 +21,7 @@ const repoNav = [
   { label: "Dependency graph", icon: Network, path: "graph" },
   { label: "Risk", icon: ShieldAlert, path: "risk" },
   { label: "Fix first", icon: ListOrdered, path: "fix-first" },
+  { label: "Function risk", icon: Braces, path: "functions" },
   { label: "Quality", icon: Activity, path: "quality" },
   { label: "Documentation", icon: FileText, path: "docs" },
   { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
