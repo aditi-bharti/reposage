@@ -7,6 +7,7 @@ export default function FixFirst() {
   const { repoId } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [onlyUntested, setOnlyUntested] = useState(false);
 
   useEffect(() => {
     setData(null);
@@ -16,16 +17,30 @@ export default function FixFirst() {
       .catch((e) => setError(e.message));
   }, [repoId]);
 
-  const files = data?.files;
+  const all = data?.files;
+  const files = all && (onlyUntested ? all.filter((f) => f.tests === 0) : all).slice(0, 50);
+  const untestedHigh = all ? all.filter((f) => f.tests === 0 && f.level === "High").length : 0;
 
   return (
     <>
-      <PageHeader title="Fix first" />
+      <PageHeader title="Fix first">
+        {all && (
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-muted">
+            <input
+              type="checkbox"
+              checked={onlyUntested}
+              onChange={(e) => setOnlyUntested(e.target.checked)}
+              className="accent-[#5eead4]"
+            />
+            Untested only
+          </label>
+        )}
+      </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-5xl space-y-4 px-6 py-6">
           {error && <p className="text-[13px] text-danger">{error}</p>}
           {!error && !data && <p className="text-[13px] text-muted">Loading...</p>}
-          {data && !files && (
+          {data && !all && (
             <div className="rounded-lg border border-line bg-surface p-6 text-[13px] text-muted">
               Risk results are not ready.{" "}
               <Link to={`/repos/${repoId}/risk`} className="text-accent hover:underline">
@@ -34,11 +49,17 @@ export default function FixFirst() {
               to run the calculation, then come back.
             </div>
           )}
-          {files && files.length === 0 && (
+          {all && all.length === 0 && (
             <p className="text-[13px] text-muted">No files with history found.</p>
           )}
-          {files && files.length > 0 && (
+          {all && all.length > 0 && (
             <>
+              <div className="rounded-lg border border-line bg-surface px-5 py-4 text-[13px]">
+                <span className="font-mono text-2xl font-semibold tabular-nums text-danger">
+                  {untestedHigh}
+                </span>{" "}
+                <span className="text-muted">high-risk files have no test that imports them.</span>
+              </div>
               <section className="overflow-x-auto rounded-lg border border-line bg-surface">
                 <table className="w-full text-left text-[13px]">
                   <thead>
@@ -48,6 +69,7 @@ export default function FixFirst() {
                       <th className="px-4 py-2 font-medium">Priority</th>
                       <th className="px-4 py-2 text-right font-medium">Risk score</th>
                       <th className="px-4 py-2 text-right font-medium">Files affected</th>
+                      <th className="px-4 py-2 text-right font-medium">Tests</th>
                       <th className="px-4 py-2 font-medium">Level</th>
                     </tr>
                   </thead>
@@ -73,6 +95,13 @@ export default function FixFirst() {
                         </td>
                         <td className="px-4 py-2 text-right tabular-nums">{f.score.toFixed(1)}</td>
                         <td className="px-4 py-2 text-right tabular-nums">{f.dependents}</td>
+                        <td
+                          className={`px-4 py-2 text-right tabular-nums ${
+                            f.tests === 0 ? "text-danger" : "text-muted"
+                          }`}
+                        >
+                          {f.tests === 0 ? "None" : f.tests}
+                        </td>
                         <td className={`px-4 py-2 ${f.level === "High" ? "text-danger" : "text-muted"}`}>
                           {f.level}
                         </td>
@@ -83,7 +112,8 @@ export default function FixFirst() {
               </section>
               <p className="text-[12px] text-muted">
                 Priority is the risk score multiplied by the number of files that depend on the file
-                (directly or indirectly), scaled so the top file is 100.
+                (directly or indirectly), scaled so the top file is 100. Tests counts test files
+                that import the file directly.
               </p>
             </>
           )}
