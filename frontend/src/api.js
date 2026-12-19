@@ -33,3 +33,5 @@ export const getFileGraph = (repoId, path) =>
   request(`/graph/${repoId}/file?path=${encodeURIComponent(path)}`);
 export const getQuality = (repoId) => request(`/quality/${repoId}`);
 export const getOverview = (repoId) => request(`/overview/${repoId}`);
+export const getRisk = (repoId) => request(`/risk/${repoId}`);
+export const rerunRisk = (repoId) => request(`/risk/${repoId}/run`, { method: "POST" });

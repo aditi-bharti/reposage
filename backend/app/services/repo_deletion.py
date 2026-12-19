@@ -6,7 +6,7 @@ from app.db import Base, SessionLocal
 from app.models import Repository
 from app.services.repo_cloner import REPOS_DIR, repo_folder_name
 from app.services.vector_store import collection_name, get_client
-
+from app.services.risk import CACHE_DIR as RISK_CACHE_DIR
 
 def _force_remove(func, path, _exc):
     # Windows: git marks .git files read-only
@@ -36,4 +36,12 @@ def delete_repository(repo_id: int) -> None:
     if folder.exists():
         shutil.rmtree(folder, onerror=_force_remove)
 
-    # risk cache: add here once I see where it is stored
+        # risk cache files on disk
+    if RISK_CACHE_DIR.exists():
+        for f in RISK_CACHE_DIR.glob(f"{repo_folder_name(url)}_*.json"):
+            f.unlink(missing_ok=True)
+
+    # quality cache in memory
+    from app.routers.quality import _cache as quality_cache
+
+    quality_cache.pop(repo_id, None)

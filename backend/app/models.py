@@ -58,3 +58,13 @@ class FileEdge(Base):
     source: Mapped[str]
     target: Mapped[str]
     kind: Mapped[str]
+
+class RiskResult(Base):
+    __tablename__ = "risk_results"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repo_id: Mapped[int] = mapped_column(unique=True, index=True)
+    status: Mapped[str] = mapped_column(default="running")
+    error: Mapped[str | None] = mapped_column(default=None)
+    data: Mapped[str | None] = mapped_column(Text, default=None)
+    updated_at: Mapped[datetime] = mapped_column(default=now)
