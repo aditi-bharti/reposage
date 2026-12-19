@@ -37,3 +37,4 @@ export const getRisk = (repoId) => request(`/risk/${repoId}`);
 export const rerunRisk = (repoId) => request(`/risk/${repoId}/run`, { method: "POST" });
 export const getFixFirst = (repoId) => request(`/fix-first/${repoId}`);
 export const getFunctionRisk = (repoId) => request(`/function-risk/${repoId}`);
+export const getOnboarding = (repoId) => request(`/onboarding/${repoId}`);

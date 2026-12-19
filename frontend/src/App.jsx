@@ -11,6 +11,7 @@ import Pulls from "./pages/Pulls";
 import Quality from "./pages/Quality";
 import Repositories from "./pages/Repositories";
 import Risk from "./pages/Risk";
+import Onboarding from "./pages/Onboarding";
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/repos/:repoId/functions" element={<FunctionRisk />} />
         <Route path="/repos/:repoId/pulls" element={<Pulls />} />
         <Route path="/repos/:repoId/docs" element={<Docs />} />
+        <Route path="/repos/:repoId/onboarding" element={<Onboarding />} />
         <Route
           path="*"
           element={<div className="p-6 text-[13px] text-muted">Page not found.</div>}
