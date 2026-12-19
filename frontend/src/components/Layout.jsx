@@ -5,6 +5,8 @@ import {
   Database,
   FileText,
   GitPullRequest,
+  Home,
+  LayoutDashboard,
   MessageSquare,
   Network,
   ShieldAlert,
@@ -12,10 +14,13 @@ import {
 import { API, getRepo } from "../api";
 
 const repoNav = [
+  { label: "Overview", icon: LayoutDashboard, path: "overview" },
   { label: "Chat", icon: MessageSquare, path: "chat" },
   { label: "Dependency graph", icon: Network, path: "graph" },
-  { label: "Risk", icon: ShieldAlert, path: "risk" },  { label: "Quality", icon: Activity, path: "quality" },
-  { label: "Documentation", icon: FileText, path: "docs" },  { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
+  { label: "Risk", icon: ShieldAlert, path: "risk" },
+  { label: "Quality", icon: Activity, path: "quality" },
+  { label: "Documentation", icon: FileText, path: "docs" },
+  { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
 ];
 
 const API_STATES = {
@@ -24,9 +29,11 @@ const API_STATES = {
   offline: { dot: "bg-danger", text: "API unreachable" },
 };
 
-const item = "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px]";
+const item = "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors";
 const linkClass = ({ isActive }) =>
-  `${item} ${isActive ? "bg-canvas font-medium text-ink" : "text-muted hover:bg-canvas hover:text-ink"}`;
+  `${item} ${
+    isActive ? "bg-white/10 font-medium text-ink" : "text-muted hover:bg-white/5 hover:text-ink"
+  }`;
 
 export default function Layout() {
   const [api, setApi] = useState("checking");
@@ -60,6 +67,10 @@ export default function Layout() {
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
           <NavLink to="/" end className={linkClass}>
+            <Home size={16} strokeWidth={1.75} />
+            Home
+          </NavLink>
+          <NavLink to="/repositories" className={linkClass}>
             <Database size={16} strokeWidth={1.75} />
             Repositories
           </NavLink>
@@ -74,23 +85,12 @@ export default function Layout() {
                   {repoName || "..."}
                 </div>
               </div>
-              {repoNav.map(({ label, icon: Icon, path }) =>
-                path ? (
-                  <NavLink key={label} to={`/repos/${repoId}/${path}`} className={linkClass}>
-                    <Icon size={16} strokeWidth={1.75} />
-                    {label}
-                  </NavLink>
-                ) : (
-                  <div
-                    key={label}
-                    title="Not built yet"
-                    className={`${item} cursor-not-allowed text-faint`}
-                  >
-                    <Icon size={16} strokeWidth={1.75} />
-                    {label}
-                  </div>
-                )
-              )}
+              {repoNav.map(({ label, icon: Icon, path }) => (
+                <NavLink key={label} to={`/repos/${repoId}/${path}`} className={linkClass}>
+                  <Icon size={16} strokeWidth={1.75} />
+                  {label}
+                </NavLink>
+              ))}
             </>
           )}
         </nav>

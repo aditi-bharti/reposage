@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
-import { analyzeRepo, listRepos } from "../api";
+import { analyzeRepo, deleteRepo, listRepos } from "../api";
 
 const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
 const IN_PROGRESS = ["queued", "cloning", "scanning", "parsing", "indexing"];
@@ -23,6 +23,7 @@ export default function Repositories() {
   const [loaded, setLoaded] = useState(false);
   const [listError, setListError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [confirmId, setConfirmId] = useState(null);
 
   async function loadRepos() {
     try {
@@ -35,19 +36,16 @@ export default function Repositories() {
     }
   }
 
-  // Load the list when the page opens
   useEffect(() => {
     loadRepos();
   }, []);
 
-  // If loading failed (for example the backend was still starting), retry every 3 seconds
   useEffect(() => {
     if (!listError) return;
     const timer = setInterval(loadRepos, 3000);
     return () => clearInterval(timer);
   }, [listError]);
 
-  // While any repository is still being processed, check again every 2 seconds
   const busy = repos.some((r) => IN_PROGRESS.includes(r.status));
   useEffect(() => {
     if (!busy) return;
@@ -72,6 +70,17 @@ export default function Repositories() {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await deleteRepo(id);
+      setConfirmId(null);
+      await loadRepos();
+    } catch (err) {
+      setConfirmId(null);
+      setError(err.message);
     }
   }
 
@@ -154,14 +163,39 @@ export default function Repositories() {
                             timeStyle: "short",
                           })}
                         </td>
-                        <td className="px-5 py-2.5 text-right">
+                        <td className="whitespace-nowrap px-5 py-2.5 text-right">
                           {r.status === "done" && (
                             <Link
                               to={`/repos/${r.id}/chat`}
-                              className="font-medium text-accent hover:underline"
+                              className="mr-4 font-medium text-accent hover:underline"
                             >
                               Open chat
                             </Link>
+                          )}
+                          {confirmId === r.id ? (
+                            <>
+                              <button
+                                onClick={() => handleDelete(r.id)}
+                                className="mr-3 font-medium text-danger hover:underline"
+                              >
+                                Confirm delete
+                              </button>
+                              <button
+                                onClick={() => setConfirmId(null)}
+                                className="text-muted hover:underline"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            !IN_PROGRESS.includes(r.status) && (
+                              <button
+                                onClick={() => setConfirmId(r.id)}
+                                className="text-muted hover:text-danger hover:underline"
+                              >
+                                Delete
+                              </button>
+                            )
                           )}
                         </td>
                       </tr>

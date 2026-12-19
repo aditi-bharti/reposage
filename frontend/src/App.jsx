@@ -2,17 +2,21 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Chat from "./pages/Chat";
 import Graph from "./pages/Graph";
+import Home from "./pages/Home";
 import Quality from "./pages/Quality";
 import Repositories from "./pages/Repositories";
 import Risk from "./pages/Risk";
 import Pulls from "./pages/Pulls";
 import Docs from "./pages/Docs";
+import Overview from "./pages/Overview";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Repositories />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/repositories" element={<Repositories />} />
+        <Route path="/repos/:repoId/overview" element={<Overview />} />
         <Route path="/repos/:repoId/chat" element={<Chat />} />
         <Route path="/repos/:repoId/graph" element={<Graph />} />
         <Route path="/repos/:repoId/quality" element={<Quality />} />

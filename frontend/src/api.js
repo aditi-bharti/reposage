@@ -25,9 +25,11 @@ const jsonPost = (body) => ({
 export const listRepos = () => request("/repos");
 export const getRepo = (id) => request(`/repos/${id}`);
 export const analyzeRepo = (url) => request("/repos", jsonPost({ url }));
+export const deleteRepo = (id) => request(`/repos/${id}`, { method: "DELETE" });
 export const askQuestion = (repoId, question) =>
   request("/chat", jsonPost({ repo_id: repoId, question }));
 export const getGraph = (repoId) => request(`/graph/${repoId}`);
 export const getFileGraph = (repoId, path) =>
   request(`/graph/${repoId}/file?path=${encodeURIComponent(path)}`);
 export const getQuality = (repoId) => request(`/quality/${repoId}`);
+export const getOverview = (repoId) => request(`/overview/${repoId}`);

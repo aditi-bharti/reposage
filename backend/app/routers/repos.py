@@ -7,6 +7,7 @@ from sqlalchemy import func
 from app.db import SessionLocal
 from app.models import Chunk, Repository, SourceFile
 from app.services.ingestion import create_repository, ingest_repo
+from app.services.repo_deletion import delete_repository
 
 router = APIRouter(prefix="/repos", tags=["repositories"])
 
@@ -66,3 +67,14 @@ def get_repo(repo_id: int):
         if repo is None:
             raise HTTPException(status_code=404, detail="Repository not found.")
         return repo_to_dict(db, repo)
+
+@router.delete("/{repo_id}")
+def remove_repo(repo_id: int):
+    with SessionLocal() as db:
+        repo = db.get(Repository, repo_id)
+        if repo is None:
+            raise HTTPException(status_code=404, detail="Repository not found.")
+        if repo.status in IN_PROGRESS:
+            raise HTTPException(status_code=409, detail="Wait until analysis finishes.")
+    delete_repository(repo_id)
+    return {"deleted": True}
