@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
@@ -18,6 +18,7 @@ DATA_FILE = ROOT / "data" / "ml" / "dataset.csv"
 MODEL_FILE = ROOT / "ml" / "models" / "risk_model.joblib"
 RESULTS_FILE = ROOT / "ml" / "results" / "model_results.csv"
 IMPORTANCE_FILE = ROOT / "ml" / "results" / "feature_importance.csv"
+CALIBRATION_FILE = ROOT / "ml" / "results" / "calibration.csv"
 
 HORIZON_DAYS = 180
 TEST_CUTOFFS = 4  # the newest 4 cutoffs (about 2 years) of every repository are the test set
@@ -92,6 +93,11 @@ def run(experiment: str, train: pd.DataFrame, test: pd.DataFrame, rows: list):
     return results, fitted
 
 
+def logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p)).reshape(-1, 1)
+
+
 def main():
     df = pd.read_csv(DATA_FILE)
     rows = []
@@ -121,8 +127,37 @@ def main():
     best = max(learned, key=lambda k: learned[k]["pr_auc"])
     pos_weight = (len(df) - df["label"].sum()) / df["label"].sum()
     final = make_models(pos_weight)[best].fit(df[FEATURES], df["label"])
+
+    # Calibration: out-of-sample predictions from leave-one-repo-out, then Platt scaling
+    oof = np.zeros(len(df))
+    for repo in sorted(df["repo"].unique()):
+        mask = (df["repo"] == repo).to_numpy()
+        tr = df[~mask]
+        pw = (len(tr) - tr["label"].sum()) / tr["label"].sum()
+        m = make_models(pw)[best].fit(tr[FEATURES], tr["label"])
+        oof[mask] = m.predict_proba(df.loc[mask, FEATURES])[:, 1]
+
+    calibrator = LogisticRegression().fit(logit(oof), df["label"])
+    calibrated = calibrator.predict_proba(logit(oof))[:, 1]
+    print(f"\nBrier score before calibration: {brier_score_loss(df['label'], oof):.4f}")
+    print(f"Brier score after calibration:  {brier_score_loss(df['label'], calibrated):.4f}")
+
+    bins = pd.cut(calibrated, [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1.0])
+    rel = (
+        pd.DataFrame({"bin": bins, "predicted": calibrated, "actual": df["label"].to_numpy()})
+        .groupby("bin", observed=True)
+        .agg(predicted=("predicted", "mean"), actual=("actual", "mean"), rows=("actual", "size"))
+        .round(3)
+    )
+    rel.to_csv(CALIBRATION_FILE)
+    print("\nReliability (predicted vs actual buggy share):")
+    print(rel.to_string())
+
     MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": final, "features": FEATURES, "name": best}, MODEL_FILE)
+    joblib.dump(
+        {"model": final, "features": FEATURES, "name": best, "calibrator": calibrator},
+        MODEL_FILE,
+    )
     print(f"\nFinal model: {best}, saved to {MODEL_FILE}")
 
     rf = make_models(pos_weight)["Random Forest"].fit(df[FEATURES], df["label"])

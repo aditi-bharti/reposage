@@ -12,6 +12,25 @@ const COLUMNS = [
   ["Code lines", "nloc"],
 ];
 
+const FEATURE_LABELS = {
+  n_commits: "Total commits",
+  churn: "Lines changed",
+  added: "Lines added",
+  deleted: "Lines deleted",
+  authors: "Authors",
+  age_days: "File age (days)",
+  days_since_last: "Days since last change",
+  commits_90d: "Commits in 90 days",
+  past_bugfixes: "Past bug fixes",
+  bugfix_ratio: "Bug-fix ratio",
+  recent_bugfixes: "Recent bug fixes",
+  avg_change_size: "Average change size",
+  nloc: "Code lines",
+  functions: "Functions",
+  max_ccn: "Max complexity",
+  avg_ccn: "Average complexity",
+};
+
 export default function Risk() {
   const { repoId } = useParams();
   const [state, setState] = useState({ status: "running", files: null, error: "" });
@@ -62,7 +81,7 @@ export default function Risk() {
         )}
       </PageHeader>
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-4 px-6 py-6">
+        <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
           {fetchError && <p className="text-[13px] text-danger">{fetchError}</p>}
           {state.status === "running" && !fetchError && (
             <div className="rounded-lg border border-line bg-surface p-6">
@@ -94,6 +113,7 @@ export default function Risk() {
                           {label}
                         </th>
                       ))}
+                      <th className="px-4 py-2 font-medium">Why</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -110,6 +130,22 @@ export default function Risk() {
                             {key === "score" ? f[key].toFixed(1) : f[key]}
                           </td>
                         ))}
+                        <td className="px-4 py-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {(f.reasons || []).map((r) => (
+                              <span
+                                key={r.feature}
+                                title={`${r.impact > 0 ? "Raises" : "Lowers"} the score`}
+                                className={`whitespace-nowrap rounded border border-line px-1.5 py-0.5 text-[11.5px] ${
+                                  r.impact > 0 ? "text-danger" : "text-ok"
+                                }`}
+                              >
+                                {r.impact > 0 ? "+" : "-"} {FEATURE_LABELS[r.feature] || r.feature}{" "}
+                                <span className="font-mono">{r.value}</span>
+                              </span>
+                            ))}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -117,7 +153,9 @@ export default function Risk() {
               </section>
               <p className="text-[12px] text-muted">
                 Files are ranked by the model&apos;s estimate of needing a bug fix in the next 180
-                days. The score is for ranking, not an exact probability.
+                days. The score is a calibrated probability (percent chance of a bug fix in that period). Red tags raise a
+                file&apos;s score and green tags lower it (SHAP). If the Why column is empty, click
+                Recalculate.
               </p>
             </>
           )}

@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import joblib
+import numpy as np
 import pandas as pd
 from git import Repo
 
@@ -21,13 +22,41 @@ _lock = threading.Lock()
 def predict_risk(folder: Path) -> dict:
     with _lock:
         sha = Repo(folder).head.commit.hexsha
-        cache = CACHE_DIR / f"{folder.name}_{sha[:10]}_{int(MODEL_FILE.stat().st_mtime)}.json"
+        cache = CACHE_DIR / f"{folder.name}_{sha[:10]}_{int(MODEL_FILE.stat().st_mtime)}_v2.json"
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         result = _compute(folder)
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(result), encoding="utf-8")
         return result
+
+
+def _reasons(model, X: pd.DataFrame, features: list[str]) -> list[list[dict]]:
+    """Top 3 features that moved each file's score, using SHAP."""
+    try:
+        import shap
+
+        values = shap.TreeExplainer(model)(X).values
+        if values.ndim == 3:  # random forest: one slice per class
+            values = values[:, :, 1]
+    except Exception:
+        return [[] for _ in range(len(X))]
+
+    raw = X.to_numpy()
+    out = []
+    for i, row in enumerate(values):
+        order = np.argsort(-np.abs(row))[:3]
+        out.append(
+            [
+                {
+                    "feature": features[j],
+                    "value": round(float(raw[i][j]), 2),
+                    "impact": round(float(row[j]), 3),
+                }
+                for j in order
+            ]
+        )
+    return out
 
 
 def _compute(folder: Path) -> dict:
@@ -51,11 +80,21 @@ def _compute(folder: Path) -> dict:
 
     saved = joblib.load(MODEL_FILE)
     table = pd.DataFrame(rows)
-    table["score"] = (saved["model"].predict_proba(table[saved["features"]])[:, 1] * 100).round(1)
+    X = table[saved["features"]]
+    prob = saved["model"].predict_proba(X)[:, 1]
+    cal = saved.get("calibrator")
+    if cal is not None:
+        p = np.clip(prob, 1e-6, 1 - 1e-6)
+        prob = cal.predict_proba(np.log(p / (1 - p)).reshape(-1, 1))[:, 1]
+    table["score"] = (prob * 100).round(1)   
+    table["reasons"] = _reasons(saved["model"], X, saved["features"])
     table = table.sort_values("score", ascending=False).reset_index(drop=True)
     total = len(table)
     table["level"] = [
         "High" if i < total * 0.1 else "Medium" if i < total * 0.3 else "Low" for i in range(total)
     ]
-    keep = ["path", "score", "level", "commits_90d", "past_bugfixes", "authors", "max_ccn", "nloc"]
+    keep = [
+        "path", "score", "level", "commits_90d", "past_bugfixes", "authors",
+        "max_ccn", "nloc", "reasons",
+    ]
     return {"files": table[keep].to_dict("records")}
