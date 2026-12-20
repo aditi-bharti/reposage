@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.routers import (
     chat,
@@ -43,3 +47,16 @@ app.include_router(search.router)
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+# Serve the built website (only exists after `npm run build` or inside Docker)
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}")
+    def website(path: str):
+        file = (DIST / path).resolve()
+        if path and file.is_file() and file.is_relative_to(DIST.resolve()):
+            return FileResponse(file)
+        return FileResponse(DIST / "index.html")
