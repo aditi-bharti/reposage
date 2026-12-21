@@ -35,10 +35,16 @@ def _reasons(model, X: pd.DataFrame, features: list[str]) -> list[list[dict]]:
     """Top 3 features that moved each file's score, using SHAP."""
     try:
         import shap
+        from sklearn.pipeline import Pipeline
 
-        values = shap.TreeExplainer(model)(X).values
-        if values.ndim == 3:  # random forest: one slice per class
-            values = values[:, :, 1]
+        if isinstance(model, Pipeline):
+            scaler, clf = model.steps[0][1], model.steps[-1][1]
+            Z = scaler.transform(X)
+            values = shap.LinearExplainer(clf, Z).shap_values(Z)
+        else:
+            values = shap.TreeExplainer(model)(X).values
+            if values.ndim == 3:  # random forest: one slice per class
+                values = values[:, :, 1]
     except Exception:
         return [[] for _ in range(len(X))]
 

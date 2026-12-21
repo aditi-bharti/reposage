@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { API } from "../api";
 
+const VERDICT = { pass: "Pass", warn: "Warning", fail: "Fail" };
+
 export default function Pulls() {
   const { repoId } = useParams();
   const [url, setUrl] = useState("");
@@ -48,11 +50,35 @@ export default function Pulls() {
           {error && <p className="text-[13px] text-danger">{error}</p>}
           {data && (
             <>
+              <section
+                className={`rounded-lg border bg-surface px-5 py-4 text-[13px] ${
+                  data.gate.verdict === "fail" ? "border-danger" : "border-line"
+                }`}
+              >
+                <div className="mb-1 font-semibold">Risk gate: {VERDICT[data.gate.verdict]}</div>
+                <p className="text-muted">
+                  Highest file score {data.gate.top_score}%. Fails at {data.gate.fail_at}%, warns at{" "}
+                  {data.gate.warn_at}%.
+                </p>
+                {data.gate.flagged.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {data.gate.flagged.map((f) => (
+                      <li key={f.path}>
+                        <span className="font-mono text-[12px]">{f.path}</span>{" "}
+                        <span className="tabular-nums">{f.score}%</span>
+                        {f.reasons.length > 0 && (
+                          <span className="text-muted"> ({f.reasons.map((r) => r.feature).join(", ")})</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
               <section className="overflow-x-auto rounded-lg border border-line bg-surface">
                 <table className="w-full text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-line text-xs text-muted">
-                      {["File", "Status", "Added", "Deleted", "Risk", "Files affected"].map((h) => (
+                      {["File", "Status", "Added", "Deleted", "Risk", "Score", "Files affected"].map((h) => (
                         <th key={h} className="px-4 py-2 font-medium">{h}</th>
                       ))}
                     </tr>
@@ -65,6 +91,7 @@ export default function Pulls() {
                         <td className="px-4 py-2 tabular-nums">{f.additions}</td>
                         <td className="px-4 py-2 tabular-nums">{f.deletions}</td>
                         <td className={`px-4 py-2 ${f.risk === "High" ? "text-danger" : ""}`}>{f.risk}</td>
+                        <td className="px-4 py-2 tabular-nums">{f.score ?? "-"}</td>
                         <td className="px-4 py-2 tabular-nums">{f.affected}</td>
                       </tr>
                     ))}

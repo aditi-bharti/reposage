@@ -1,8 +1,5 @@
-import subprocess
-import json
 import re
-import urllib.error
-import urllib.request
+import subprocess
 
 import networkx as nx
 
@@ -17,6 +14,9 @@ SYSTEM = (
     "Write plain text with no emojis, under 250 words, with these headings: "
     "Summary, Possible problems, Tests to add. Only mention what the diff supports."
 )
+
+GATE_FAIL = 40.0  # calibrated bug probability, in percent
+GATE_WARN = 20.0
 
 
 class PRError(Exception):
@@ -65,9 +65,24 @@ def fetch_pr_files(repo_url: str, pr_url: str) -> list[dict]:
                 "patch": body,
             }
         )
-        if not files:
-            raise PRError("No changes found. This pull request may already be merged. Try an open one.")
+    if not files:
+        raise PRError("No changes found. This pull request may already be merged. Try an open one.")
     return files
+
+
+def make_gate(files: list[dict]) -> dict:
+    rated = [f for f in files if f["score"] is not None]
+    top = max((f["score"] for f in rated), default=0.0)
+    flagged = sorted((f for f in rated if f["score"] >= GATE_WARN), key=lambda f: -f["score"])
+    verdict = "fail" if top >= GATE_FAIL else "warn" if top >= GATE_WARN else "pass"
+    return {
+        "verdict": verdict,
+        "top_score": top,
+        "fail_at": GATE_FAIL,
+        "warn_at": GATE_WARN,
+        "flagged": [{"path": f["path"], "score": f["score"], "reasons": f["reasons"]} for f in flagged],
+    }
+
 
 def analyze_pr(repo_id: int, repo_url: str, pr_url: str) -> dict:
     changed = fetch_pr_files(repo_url, pr_url)
@@ -96,6 +111,8 @@ def analyze_pr(repo_id: int, repo_url: str, pr_url: str) -> dict:
                 "additions": c["additions"],
                 "deletions": c["deletions"],
                 "risk": risk.get(path, {}).get("level", "Not rated"),
+                "score": risk.get(path, {}).get("score"),
+                "reasons": risk.get(path, {}).get("reasons", []),
                 "affected": len(impact),
             }
         )
@@ -107,4 +124,4 @@ def analyze_pr(repo_id: int, repo_url: str, pr_url: str) -> dict:
     except LLMError as exc:
         review = str(exc)
 
-    return {"files": files, "affected": sorted(affected), "review": review}
+    return {"gate": make_gate(files), "files": files, "affected": sorted(affected), "review": review}
