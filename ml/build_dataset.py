@@ -136,7 +136,9 @@ def build_repo(df: pd.DataFrame, name: str) -> list[dict]:
         rev = revision_before(repo_dir, t)
         if rev is not None:
             future = df[(df["date"] >= t) & (df["date"] < t + pd.Timedelta(days=HORIZON_DAYS))]
-            buggy_ids = set(future.loc[future["is_bugfix"] == 1, "file_id"])
+            # SZZ: a file is buggy at cutoff t only if a fix in the horizon repairs a bug introduced before t
+            fixes = future[(future["is_bugfix"] == 1) & (future["intro_date"] < t)]
+            buggy_ids = set(fixes["file_id"])            
             for row in snapshot_rows(df, name, t, rev, reader):
                 row["label"] = int(row.pop("file_id") in buggy_ids)
                 rows.append(row)
@@ -145,12 +147,29 @@ def build_repo(df: pd.DataFrame, name: str) -> list[dict]:
     reader.close()
     return rows
 
+SZZ_DIR = ROOT / "data" / "ml" / "szz"
+
+
+def attach_szz(df: pd.DataFrame) -> pd.DataFrame:
+    """Adds intro_date: when the bug fixed by this commit was first introduced (SZZ)."""
+    files = sorted(SZZ_DIR.glob("*.csv"))
+    if not files:
+        raise SystemExit("No SZZ files found. Run: python ml\\szz.py")
+    szz = pd.concat([pd.read_csv(f) for f in files])
+    missing = set(df["repo"]) - set(szz["repo"])
+    if missing:
+        raise SystemExit(f"No SZZ data for: {sorted(missing)}. Run: python ml\\szz.py")
+    szz["path"] = szz["path"].str.replace("\\", "/", regex=False)
+    szz["intro_date"] = pd.to_datetime(szz["intro_date"], utc=True)
+    szz = szz.drop_duplicates(["repo", "commit", "path"])[["repo", "commit", "path", "intro_date"]]
+    return df.merge(szz, on=["repo", "commit", "path"], how="left")
 
 def main():
     df = pd.read_csv(COMMITS_FILE)
     for col in ("path", "old_path"):
         df[col] = df[col].str.replace("\\", "/", regex=False)
     df["date"] = pd.to_datetime(df["date"], utc=True)
+    df = attach_szz(df)
     df = df.sort_values("date", kind="stable").reset_index(drop=True)
     df = assign_file_ids(df)
 

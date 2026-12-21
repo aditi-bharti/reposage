@@ -119,7 +119,7 @@ def main():
     first = table[table["experiment"].str.startswith("Time")]
     print(first[["model"] + cols].round(3).to_string(index=False))
     loo = table[table["experiment"].str.startswith("Leave")]
-    print("\nLeave-one-repo-out, average over the 4 held-out repositories:")
+    print(f"\nLeave-one-repo-out, average over {df['repo'].nunique()} held-out repositories:")    
     print(loo.groupby("model")[cols].mean().round(3).to_string())
 
     # final model: the best learned model on the time split, trained on all data
