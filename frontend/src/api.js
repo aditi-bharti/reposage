@@ -39,3 +39,4 @@ export const getFunctionRisk = (repoId) => request(`/function-risk/${repoId}`);
 export const getOnboarding = (repoId) => request(`/onboarding/${repoId}`);
 export const searchCode = (repoId, q, includeTests = false) =>
   request(`/search/${repoId}?q=${encodeURIComponent(q)}&include_tests=${includeTests}`);
+export const getSecrets = (repoId) => request(`/secrets/${repoId}`);

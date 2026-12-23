@@ -14,6 +14,8 @@ import {
   Network,
   Search,
   ShieldAlert,
+  KeyRound,
+  Columns2,
 } from "lucide-react";
 import { API, getRepo } from "../api";
 
@@ -29,6 +31,7 @@ const repoNav = [
   { label: "Documentation", icon: FileText, path: "docs" },
   { label: "Onboarding guide", icon: BookOpen, path: "onboarding" },
   { label: "Pull requests", icon: GitPullRequest, path: "pulls" },
+  { label: "Secrets", icon: KeyRound, path: "secrets" },
 ];
 
 const API_STATES = {
@@ -81,6 +84,10 @@ export default function Layout() {
           <NavLink to="/repositories" className={linkClass}>
             <Database size={16} strokeWidth={1.75} />
             Repositories
+          </NavLink>
+          <NavLink to="/compare" className={linkClass}>
+             <Columns2 size={16} strokeWidth={1.75} />
+            Compare
           </NavLink>
 
           {repoId && (

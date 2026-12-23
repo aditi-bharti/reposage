@@ -18,6 +18,7 @@ from app.routers import (
     repos,
     risk,
     search,
+    secretscan,
 )
 
 app = FastAPI(title="RepoSage API")
@@ -42,7 +43,7 @@ app.include_router(fixfirst.router)
 app.include_router(functionrisk.router)
 app.include_router(onboarding.router)
 app.include_router(search.router)
-
+app.include_router(secretscan.router)
 
 @app.get("/health")
 def health():
