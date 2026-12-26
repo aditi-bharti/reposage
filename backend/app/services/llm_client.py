@@ -48,6 +48,9 @@ def ask_llm(system: str, prompt: str, retries: int = 3) -> str:
                 cache_file.write_text(text, encoding="utf-8")
             return text
         except Exception as exc:
-            last_error = exc
-            time.sleep(2 ** (attempt + 1))  # wait 2, 4, 8 seconds between tries
+                        last_error = exc
+                        message = str(exc)
+                        if "PerDay" in message:
+                            raise LLMError("Daily AI limit reached. Try again tomorrow.")
+                        time.sleep(20 if "429" in message else 2 ** (attempt + 1))
     raise LLMError(f"The AI service failed after {retries} tries: {last_error}")

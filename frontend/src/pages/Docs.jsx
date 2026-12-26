@@ -1,23 +1,23 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
-import { API } from "../api";
+import { getDocs } from "../api";
 
 export default function Docs() {
   const { repoId } = useParams();
   const [text, setText] = useState(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  function load(refresh) {
     setText(null);
     setError("");
-    fetch(`${API}/documentation/${repoId}`)
-      .then((r) => {
-        if (!r.ok) throw new Error("Could not generate documentation.");
-        return r.json();
-      })
+    getDocs(repoId, refresh)
       .then((d) => setText(d.markdown))
       .catch((e) => setError(e.message));
+  }
+
+  useEffect(() => {
+    load(false);
   }, [repoId]);
 
   function download() {
@@ -29,27 +29,28 @@ export default function Docs() {
     URL.revokeObjectURL(url);
   }
 
+  const button = "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted hover:text-ink";
+
   return (
     <>
-      <PageHeader title="Documentation" />
+      <PageHeader title="Documentation">
+        {(text || error) && (
+          <div className="flex gap-2">
+            <button onClick={() => load(true)} className={button}>Regenerate</button>
+            {text && <button onClick={download} className={button}>Download .md</button>}
+          </div>
+        )}
+      </PageHeader>
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-4xl space-y-4 px-6 py-6">
+        <div className="mx-auto max-w-4xl px-6 py-6">
           {error && <p className="text-[13px] text-danger">{error}</p>}
           {!error && !text && (
-            <p className="text-[13px] text-muted">Generating documentation. This can take a minute.</p>
+            <p className="text-[13px] text-muted">Loading documentation. The first time can take a few minutes.</p>
           )}
           {text && (
-            <>
-              <button
-                onClick={download}
-                className="rounded-md bg-accent px-4 py-2 text-[13px] font-medium text-white"
-              >
-                Download .md
-              </button>
-              <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
-                {text}
-              </pre>
-            </>
+            <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
+              {text}
+            </pre>
           )}
         </div>
       </div>

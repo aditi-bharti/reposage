@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { analyzeRepo, deleteRepo, listRepos } from "../api";
 
@@ -17,6 +17,7 @@ const STATUS = {
 };
 
 export default function Repositories() {
+  const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [repos, setRepos] = useState([]);
@@ -144,8 +145,15 @@ export default function Repositories() {
                 <tbody>
                   {repos.map((r) => {
                     const s = STATUS[r.status] || STATUS.queued;
+                    const ready = r.status === "done";
                     return (
-                      <tr key={r.id} className="border-b border-line last:border-0 hover:bg-canvas">
+                      <tr
+                        key={r.id}
+                        onClick={() => ready && navigate(`/repos/${r.id}/overview`)}
+                        className={`border-b border-line last:border-0 hover:bg-canvas ${
+                          ready ? "cursor-pointer" : ""
+                        }`}
+                      >
                         <td className="px-5 py-2.5 font-mono text-[12.5px]">{r.name}</td>
                         <td className="px-5 py-2.5">
                           <span
@@ -163,8 +171,11 @@ export default function Repositories() {
                             timeStyle: "short",
                           })}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-2.5 text-right">
-                          {r.status === "done" && (
+                        <td
+                          onClick={(e) => e.stopPropagation()}
+                          className="whitespace-nowrap px-5 py-2.5 text-right"
+                        >
+                          {ready && (
                             <Link
                               to={`/repos/${r.id}/chat`}
                               className="mr-4 font-medium text-accent hover:underline"

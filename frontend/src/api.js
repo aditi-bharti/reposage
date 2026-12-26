@@ -36,7 +36,9 @@ export const getRisk = (repoId) => request(`/risk/${repoId}`);
 export const rerunRisk = (repoId) => request(`/risk/${repoId}/run`, { method: "POST" });
 export const getFixFirst = (repoId) => request(`/fix-first/${repoId}`);
 export const getFunctionRisk = (repoId) => request(`/function-risk/${repoId}`);
-export const getOnboarding = (repoId) => request(`/onboarding/${repoId}`);
-export const searchCode = (repoId, q, includeTests = false) =>
+export const getOnboarding = (repoId, refresh = false) =>
+  request(`/onboarding/${repoId}?refresh=${refresh}`);
+export const getDocs = (repoId, refresh = false) =>
+  request(`/documentation/${repoId}?refresh=${refresh}`);export const searchCode = (repoId, q, includeTests = false) =>
   request(`/search/${repoId}?q=${encodeURIComponent(q)}&include_tests=${includeTests}`);
 export const getSecrets = (repoId) => request(`/secrets/${repoId}`);

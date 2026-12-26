@@ -9,12 +9,16 @@ export default function Onboarding() {
   const [text, setText] = useState(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  function load(refresh) {
     setText(null);
     setError("");
-    getOnboarding(repoId)
+    getOnboarding(repoId, refresh)
       .then((d) => setText(d.markdown))
       .catch((e) => setError(e.message));
+  }
+
+  useEffect(() => {
+    load(false);
   }, [repoId]);
 
   function download() {
@@ -26,23 +30,23 @@ export default function Onboarding() {
     URL.revokeObjectURL(url);
   }
 
+  const button = "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted hover:text-ink";
+
   return (
     <>
       <PageHeader title="Onboarding guide">
-        {text && (
-          <button
-            onClick={download}
-            className="rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted transition-colors hover:text-ink"
-          >
-            Download .md
-          </button>
+        {(text || error) && (
+          <div className="flex gap-2">
+            <button onClick={() => load(true)} className={button}>Regenerate</button>
+            {text && <button onClick={download} className={button}>Download .md</button>}
+          </div>
         )}
       </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-3xl px-6 py-6">
           {error && <p className="text-[13px] text-danger">{error}</p>}
           {!error && !text && (
-            <p className="text-[13px] text-muted">Writing the guide. This can take a minute.</p>
+            <p className="text-[13px] text-muted">Loading the guide. The first time can take a minute.</p>
           )}
           {text && (
             <article className="chat-md fade-up rounded-lg border border-line bg-surface p-6 text-[14px]">

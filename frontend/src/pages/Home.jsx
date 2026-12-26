@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { analyzeRepo, listRepos } from "../api";
 
@@ -24,6 +24,7 @@ function CountUp({ value }) {
 }
 
 export default function Home() {
+  const navigate = useNavigate();
   const [repos, setRepos] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [url, setUrl] = useState("");
@@ -142,7 +143,10 @@ export default function Home() {
                 {repos.slice(0, 6).map((r, i) => (
                   <div
                     key={r.id}
-                    className="fade-up card-hover rounded-lg border border-line bg-surface p-5"
+                    onClick={() => r.status === "done" && navigate(`/repos/${r.id}/overview`)}
+                    className={`fade-up card-hover rounded-lg border border-line bg-surface p-5 ${
+                      r.status === "done" ? "cursor-pointer" : ""
+                    }`}
                     style={{ animationDelay: `${200 + i * 70}ms` }}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -172,12 +176,9 @@ export default function Home() {
                       </span>
                     </div>
                     {r.status === "done" && (
-                      <Link
-                        to={`/repos/${r.id}/overview`}
-                        className="mt-4 inline-block text-[13px] font-medium text-accent hover:underline"
-                      >
+                      <span className="mt-4 inline-block text-[13px] font-medium text-accent">
                         Open
-                      </Link>
+                      </span>
                     )}
                   </div>
                 ))}
