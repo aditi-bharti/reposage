@@ -42,3 +42,4 @@ export const getDocs = (repoId, refresh = false) =>
   request(`/documentation/${repoId}?refresh=${refresh}`);export const searchCode = (repoId, q, includeTests = false) =>
   request(`/search/${repoId}?q=${encodeURIComponent(q)}&include_tests=${includeTests}`);
 export const getSecrets = (repoId) => request(`/secrets/${repoId}`);
+export const getDocsProgress = (repoId) => request(`/documentation/${repoId}/progress`);

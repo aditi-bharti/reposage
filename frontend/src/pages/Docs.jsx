@@ -1,12 +1,24 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
-import { getDocs } from "../api";
+import { getDocs, getDocsProgress } from "../api";
 
 export default function Docs() {
   const { repoId } = useParams();
   const [text, setText] = useState(null);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState("");
+
+  useEffect(() => {
+    if (text || error) return;
+    setProgress("");
+    const timer = setInterval(() => {
+      getDocsProgress(repoId)
+        .then((d) => setProgress(d.message))
+        .catch(() => {});
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [repoId, text, error]);
 
   function load(refresh) {
     setText(null);
@@ -45,7 +57,9 @@ export default function Docs() {
         <div className="mx-auto max-w-4xl px-6 py-6">
           {error && <p className="text-[13px] text-danger">{error}</p>}
           {!error && !text && (
-            <p className="text-[13px] text-muted">Loading documentation. The first time can take a few minutes.</p>
+            <p className="text-[13px] text-muted">
+              {progress || "Loading documentation. The first time can take a few minutes."}
+            </p>
           )}
           {text && (
             <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
