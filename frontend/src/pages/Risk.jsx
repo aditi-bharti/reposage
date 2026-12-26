@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
-import { getRisk, rerunRisk } from "../api";
+import { analyzeRepo, getRepo, getRisk, rerunRisk } from "../api";
 
 const COLUMNS = [
   ["Risk score", "score"],
@@ -31,10 +31,21 @@ const FEATURE_LABELS = {
   avg_ccn: "Average complexity",
 };
 
+const BUTTON =
+  "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted transition-colors hover:text-ink disabled:opacity-50";
+
+function Change({ value }) {
+  if (value === null) return "New";
+  if (value === undefined) return "-";
+  const color = value > 0 ? "text-danger" : value < 0 ? "text-ok" : "text-muted";
+  return <span className={color}>{`${value > 0 ? "+" : ""}${value.toFixed(1)}`}</span>;
+}
+
 export default function Risk() {
   const { repoId } = useParams();
   const [state, setState] = useState({ status: "running", files: null, error: "" });
   const [fetchError, setFetchError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function load() {
     try {
@@ -52,10 +63,10 @@ export default function Risk() {
 
   // Check again every 3 seconds while the job runs
   useEffect(() => {
-    if (state.status !== "running") return;
+    if (state.status !== "running" || busy) return;
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
-  }, [state.status, repoId]);
+  }, [state.status, repoId, busy]);
 
   async function recalc() {
     try {
@@ -66,19 +77,39 @@ export default function Risk() {
     }
   }
 
+  async function reanalyze() {
+    setBusy(true);
+    setFetchError("");
+    try {
+      let repo = await analyzeRepo((await getRepo(repoId)).url);
+      while (!["done", "failed"].includes(repo.status)) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        repo = await getRepo(repoId);
+      }
+      if (repo.status === "failed") throw new Error(repo.error);
+      setState({ status: "running", files: null, error: "" });
+    } catch (err) {
+      setFetchError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const files = state.files;
 
   return (
     <>
       <PageHeader title="Bug risk">
-        {state.status !== "running" && (
-          <button
-            onClick={recalc}
-            className="rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted transition-colors hover:text-ink"
-          >
-            Recalculate
+        <div className="flex gap-2">
+          <button onClick={reanalyze} disabled={busy || state.status === "running"} className={BUTTON}>
+            {busy ? "Re-analyzing..." : "Re-analyze"}
           </button>
-        )}
+          {state.status !== "running" && (
+            <button onClick={recalc} disabled={busy} className={BUTTON}>
+              Recalculate
+            </button>
+          )}
+        </div>
       </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
@@ -108,6 +139,7 @@ export default function Risk() {
                     <tr className="border-b border-line text-xs text-muted">
                       <th className="px-4 py-2 font-medium">File</th>
                       <th className="px-4 py-2 font-medium">Level</th>
+                      <th className="px-4 py-2 text-right font-medium">Change</th>
                       {COLUMNS.map(([label]) => (
                         <th key={label} className="px-4 py-2 text-right font-medium">
                           {label}
@@ -124,6 +156,9 @@ export default function Risk() {
                         </td>
                         <td className={`px-4 py-2 ${f.level === "High" ? "text-danger" : "text-muted"}`}>
                           {f.level}
+                        </td>
+                        <td className="px-4 py-2 text-right tabular-nums">
+                          <Change value={f.change} />
                         </td>
                         {COLUMNS.map(([label, key]) => (
                           <td key={label} className="px-4 py-2 text-right tabular-nums">
@@ -153,9 +188,9 @@ export default function Risk() {
               </section>
               <p className="text-[12px] text-muted">
                 Files are ranked by the model&apos;s estimate of needing a bug fix in the next 180
-                days. The score is a calibrated probability (percent chance of a bug fix in that period). Red tags raise a
-                file&apos;s score and green tags lower it (SHAP). If the Why column is empty, click
-                Recalculate.
+                days. The score is a calibrated probability (percent chance of a bug fix in that
+                period). Red tags raise a file&apos;s score and green tags lower it (SHAP). If the
+                Why column is empty, click Recalculate.
               </p>
             </>
           )}

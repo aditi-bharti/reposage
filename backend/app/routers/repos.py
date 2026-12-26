@@ -6,7 +6,8 @@ from sqlalchemy import func
 
 from app.db import SessionLocal
 from app.models import Chunk, Repository, SourceFile
-from app.services.ingestion import create_repository, ingest_repo
+from app.routers.risk import reanalyze_job
+from app.services.ingestion import create_repository
 from app.services.repo_deletion import delete_repository
 
 router = APIRouter(prefix="/repos", tags=["repositories"])
@@ -47,7 +48,7 @@ def analyze(body: AnalyzeRequest, background_tasks: BackgroundTasks):
             return repo_to_dict(db, existing)
 
     repo_id = create_repository(url)
-    background_tasks.add_task(ingest_repo, repo_id)
+    background_tasks.add_task(reanalyze_job, repo_id)
 
     with SessionLocal() as db:
         return repo_to_dict(db, db.get(Repository, repo_id))
@@ -67,6 +68,7 @@ def get_repo(repo_id: int):
         if repo is None:
             raise HTTPException(status_code=404, detail="Repository not found.")
         return repo_to_dict(db, repo)
+
 
 @router.delete("/{repo_id}")
 def remove_repo(repo_id: int):

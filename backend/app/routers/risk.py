@@ -2,9 +2,11 @@ import json
 import threading
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
+from git import Repo
 
 from app.db import SessionLocal
 from app.models import Repository, RiskResult, now
+from app.services.ingestion import ingest_repo
 from app.services.repo_cloner import REPOS_DIR, repo_folder_name
 from app.services.risk import predict_risk
 
@@ -14,28 +16,48 @@ _running: set[int] = set()
 _guard = threading.Lock()
 
 
+def _add_changes(result: dict, old: dict | None) -> None:
+    """Adds each file's score change since the previous commit that was analyzed."""
+    if not old:
+        return
+    same_commit = old.get("commit") == result["commit"]
+    before = {f["path"]: f for f in old["files"]}
+    for f in result["files"]:
+        prev = before.get(f["path"])
+        if prev is None:
+            f["change"] = None  # new file
+        elif not same_commit:
+            f["change"] = round(f["score"] - prev["score"], 1)
+        elif "change" in prev:
+            f["change"] = prev["change"]
+
+
 def run_job(repo_id: int, url: str) -> None:
+    result, error = None, None
     try:
-        result = predict_risk(REPOS_DIR / repo_folder_name(url))
-        status, error, data = "done", None, json.dumps(result)
+        folder = REPOS_DIR / repo_folder_name(url)
+        result = predict_risk(folder)
+        result["commit"] = Repo(folder).head.commit.hexsha
     except Exception as exc:
-        status, error, data = "failed", str(exc)[:500], None
+        error = str(exc)[:500]
     with SessionLocal() as db:
         row = db.query(RiskResult).filter_by(repo_id=repo_id).first()
         if row is not None:
-            row.status = status
+            if error is None:
+                _add_changes(result, json.loads(row.data) if row.data else None)
+                row.data = json.dumps(result)
+            row.status = "failed" if error else "done"
             row.error = error
-            row.data = data
             row.updated_at = now()
             db.commit()
     with _guard:
         _running.discard(repo_id)
 
 
-def _start(repo_id: int, url: str, tasks: BackgroundTasks) -> None:
+def _mark_running(repo_id: int) -> bool:
     with _guard:
         if repo_id in _running:
-            return
+            return False
         _running.add(repo_id)
     with SessionLocal() as db:
         row = db.query(RiskResult).filter_by(repo_id=repo_id).first()
@@ -44,10 +66,37 @@ def _start(repo_id: int, url: str, tasks: BackgroundTasks) -> None:
             db.add(row)
         row.status = "running"
         row.error = None
-        row.data = None
         row.updated_at = now()
         db.commit()
-    tasks.add_task(run_job, repo_id, url)
+    return True
+
+
+def _start(repo_id: int, url: str, tasks: BackgroundTasks) -> None:
+    if _mark_running(repo_id):
+        tasks.add_task(run_job, repo_id, url)
+
+
+def reanalyze_job(repo_id: int) -> None:
+    """Analyzes the repository, then recalculates risk if it was calculated before."""
+    with SessionLocal() as db:
+        had_risk = db.query(RiskResult).filter_by(repo_id=repo_id).first() is not None
+    marked = had_risk and _mark_running(repo_id)
+    ingest_repo(repo_id)
+    if not marked:
+        return
+    with SessionLocal() as db:
+        repo = db.get(Repository, repo_id)
+        ok, url = repo.status == "done", repo.url
+    if ok:
+        run_job(repo_id, url)
+        return
+    with SessionLocal() as db:
+        row = db.query(RiskResult).filter_by(repo_id=repo_id).first()
+        row.status = "done" if row.data else "failed"
+        row.error = None if row.data else "Analysis failed."
+        db.commit()
+    with _guard:
+        _running.discard(repo_id)
 
 
 def _repo_url(repo_id: int) -> str:
