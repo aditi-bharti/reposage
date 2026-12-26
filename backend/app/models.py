@@ -59,6 +59,7 @@ class FileEdge(Base):
     target: Mapped[str]
     kind: Mapped[str]
 
+
 class RiskResult(Base):
     __tablename__ = "risk_results"
 
@@ -68,3 +69,14 @@ class RiskResult(Base):
     error: Mapped[str | None] = mapped_column(default=None)
     data: Mapped[str | None] = mapped_column(Text, default=None)
     updated_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repo_id: Mapped[int] = mapped_column(index=True)
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    sources: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=now)

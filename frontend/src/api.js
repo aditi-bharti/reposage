@@ -43,3 +43,6 @@ export const getDocs = (repoId, refresh = false) =>
   request(`/search/${repoId}?q=${encodeURIComponent(q)}&include_tests=${includeTests}`);
 export const getSecrets = (repoId) => request(`/secrets/${repoId}`);
 export const getDocsProgress = (repoId) => request(`/documentation/${repoId}/progress`);
+export const getChatHistory = (repoId) => request(`/chat/history/${repoId}`);
+export const clearChatHistory = (repoId) =>
+  request(`/chat/history/${repoId}`, { method: "DELETE" });

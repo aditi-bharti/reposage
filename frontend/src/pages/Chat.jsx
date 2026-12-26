@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { ArrowUp, Loader2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import { askQuestion, getRepo } from "../api";
+import { askQuestion, clearChatHistory, getChatHistory, getRepo } from "../api";
 
 const SUGGESTIONS = [
   "What does this project do?",
@@ -15,11 +15,17 @@ const CITATION = /\[([^\[\]:]+):(\d+)-(\d+)\]/g;
 
 // Turns [path:10-20] in the answer into a clickable link to the matching source
 function linkCitations(text, sources) {
-  return text.replace(CITATION, (full, path, a, b) => {
+  // Split [a.py:1-2, b.py:3-4] into separate citations
+  const split = text.replace(
+    /\[([^\[\],]+:\d+-\d+(?:,\s*[^\[\],]+:\d+-\d+)+)\]/g,
+    (_, list) => list.split(/,\s*/).map((c) => `[${c}]`).join(" ")
+  );
+  return split.replace(CITATION, (full, path, a, b) => {
     const i = sources.findIndex(
       (s) => s.file_path === path && s.start_line === Number(a) && s.end_line === Number(b)
     );
-    return i === -1 ? "" : `[${path.split("/").pop()}:${a}-${b}](#src-${i})`;
+    const name = path.split("/").pop().replaceAll("_", "\\_");
+    return i === -1 ? "" : `[${name}:${a}-${b}](#src-${i})`;
   });
 }
 
@@ -81,18 +87,43 @@ export default function Chat() {
   const bottomRef = useRef(null);
 
   useEffect(() => {
+    let cancelled = false;
     setMessages([]);
     setSelected(null);
     setRepo(null);
     setLoadError("");
     getRepo(repoId)
-      .then(setRepo)
-      .catch((e) => setLoadError(e.message));
+      .then((r) => !cancelled && setRepo(r))
+      .catch((e) => !cancelled && setLoadError(e.message));
+    getChatHistory(repoId)
+      .then((rows) => {
+        if (cancelled) return;
+        const old = rows.flatMap((r) => [
+          { role: "user", text: r.question },
+          { role: "assistant", text: r.answer, sources: r.sources },
+        ]);
+        setMessages((m) => [...old, ...m]);
+      })
+      .catch((e) => !cancelled && setLoadError(e.message));
+    return () => {
+      cancelled = true;
+    };
   }, [repoId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  async function clearHistory() {
+    try {
+      await clearChatHistory(repoId);
+      setMessages([]);
+      setSelected(null);
+      setLoadError("");
+    } catch (e) {
+      setLoadError(e.message);
+    }
+  }
 
   async function send(text) {
     const question = text.trim();
@@ -146,6 +177,19 @@ export default function Chat() {
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {messages.length > 0 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={clearHistory}
+                    disabled={loading}
+                    className="text-xs text-muted hover:text-danger disabled:opacity-50"
+                  >
+                    Clear history
+                  </button>
                 </div>
               )}
 
