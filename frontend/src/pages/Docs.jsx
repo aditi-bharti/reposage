@@ -51,7 +51,7 @@ export default function Docs() {
           <div className="flex gap-2">
             <button onClick={() => load(true)} className={button}>Regenerate</button>
             {text && <button onClick={download} className={button}>Download .md</button>}
-            {text && <button onClick={() => downloadPdf("doc-content")} className={button}>Download PDF</button>}
+            {text && <button onClick={() => downloadPdf(text)} className={button}>Download PDF</button>}
           </div>
         )}
       </PageHeader>
