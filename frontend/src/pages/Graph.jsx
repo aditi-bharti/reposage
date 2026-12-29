@@ -15,7 +15,8 @@ const baseName = (p) => p.split("/").pop();
 
 function layout(nodes, edges) {
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: "LR", nodesep: 12, ranksep: 60 });  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({ rankdir: "LR", nodesep: 12, ranksep: 60 });
+  g.setDefaultEdgeLabel(() => ({}));
   nodes.forEach((n) => g.setNode(n.id, { width: NODE_W, height: NODE_H }));
   edges.forEach((e) => g.setEdge(e.source, e.target));
   dagre.layout(g);
@@ -76,6 +77,7 @@ export default function Graph() {
   }, [repoId, focus]);
 
   const byId = useMemo(() => new Map((data?.nodes || []).map((n) => [n.id, n])), [data]);
+  const inCycle = useMemo(() => new Set((data?.cycles || []).flat()), [data]);
   const maxDependents = useMemo(
     () => Math.max(1, ...(data?.nodes || []).map((n) => n.dependents)),
     [data]
@@ -104,10 +106,16 @@ export default function Graph() {
         visibleIds.has(e.source) &&
         visibleIds.has(e.target) &&
         (!focus || e.source === focus || e.target === focus)
-    );    const rawNodes = [...visibleIds].map((id) => {
+    );
+    const rawNodes = [...visibleIds].map((id) => {
       const n = byId.get(id);
       const ratio = n.dependents / maxDependents;
       const isFocus = id === focus;
+      const borderColor = isFocus
+        ? "var(--color-accent)"
+        : inCycle.has(id)
+          ? "var(--color-danger)"
+          : "var(--color-line-strong)";
       return {
         id,
         data: { label: `${baseName(id)}  ${n.dependents}` },
@@ -122,7 +130,7 @@ export default function Graph() {
           fontFamily: "var(--font-mono)",
           color: "var(--color-ink)",
           borderRadius: 6,
-          border: `1px solid ${isFocus ? "var(--color-accent)" : "var(--color-line-strong)"}`,
+          border: `1px solid ${borderColor}`,
           boxShadow: isFocus ? "0 0 0 1px var(--color-accent)" : "none",
           background: `rgba(31, 95, 209, ${(0.03 + ratio * 0.27).toFixed(3)})`,
           overflow: "hidden",
@@ -152,7 +160,7 @@ export default function Graph() {
       };
     });
     return { nodes: laid, edges: flowEdges };
-  }, [data, visibleIds, byId, maxDependents, focus]);
+  }, [data, visibleIds, byId, maxDependents, focus, inCycle]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -247,7 +255,8 @@ export default function Graph() {
                 nodes={nodes}
                 edges={edges}
                 fitView
-                fitViewOptions={{ padding: 0.15, minZoom: 0.6, maxZoom: 1.2 }}                minZoom={0.1}
+                fitViewOptions={{ padding: 0.15, minZoom: 0.6, maxZoom: 1.2 }}
+                minZoom={0.1}
                 nodesDraggable={false}
                 nodesConnectable={false}
                 onNodeClick={(_, node) => setFocus(node.id)}
@@ -264,6 +273,18 @@ export default function Graph() {
           <div className="flex h-10 shrink-0 items-center border-b border-line px-4 text-xs font-medium text-muted">
             {focus ? "Selected file" : "Most depended-on files"}
           </div>
+          {!focus && data?.cycles.length > 0 && (
+            <div className="shrink-0 border-b border-line">
+              <p className="px-4 pt-3 text-[13px] font-medium text-danger">
+                Warning: {data.cycles.length} circular dependency group(s)
+              </p>
+              <div className="max-h-64 overflow-y-auto">
+                {data.cycles.map((group, i) => (
+                  <PathList key={group[0]} title={`Group ${i + 1}`} items={group} onPick={pick} />
+                ))}
+              </div>
+            </div>
+          )}
           {focus && detail ? (
             <>
               <div className="border-b border-line px-4 py-3">
@@ -281,7 +302,7 @@ export default function Graph() {
                   ))}
                 </div>
                 {detail.in_cycle && (
-                  <p className="mt-3 text-[12px] text-muted">Part of a circular dependency group.</p>
+                  <p className="mt-3 text-[12px] text-danger">Part of a circular dependency group.</p>
                 )}
               </div>
               <PathList title="Used by" items={detail.dependents} onPick={pick} />
