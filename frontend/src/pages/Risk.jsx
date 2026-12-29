@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { analyzeRepo, getRepo, getRisk, rerunRisk } from "../api";
+import { downloadPdf } from "../pdf";
 
 const COLUMNS = [
   ["Risk score", "score"],
@@ -94,6 +95,24 @@ export default function Risk() {
       setBusy(false);
     }
   }
+    function report() {
+    const rows = state.files.slice(0, 10).map((f) => {
+      const why = (f.reasons || [])
+        .map((r) => `${r.impact > 0 ? "+" : "-"} ${FEATURE_LABELS[r.feature] || r.feature} ${r.value}`)
+        .join(", ");
+      return `| \`${f.path}\` | ${f.score.toFixed(1)}% | ${f.level} | ${why} |`;
+    });
+    downloadPdf(
+      [
+        "# RepoSage risk report",
+        `Date: ${new Date().toLocaleDateString()}`,
+        "## Top risky files",
+        "| File | Risk | Level | Why (+ raises, - lowers) |\n|---|---|---|---|\n" + rows.join("\n"),
+        "Scores are estimates to help decide what to review first. They do not prove a file has a bug.",
+      ].join("\n\n"),
+      "RepoSage Risk Report"
+    );
+  }
 
   const files = state.files;
 
@@ -101,6 +120,9 @@ export default function Risk() {
     <>
       <PageHeader title="Bug risk">
         <div className="flex gap-2">
+          {state.files?.length > 0 && (
+            <button onClick={report} className={BUTTON}>Download PDF</button>
+          )}
           <button onClick={reanalyze} disabled={busy || state.status === "running"} className={BUTTON}>
             {busy ? "Re-analyzing..." : "Re-analyze"}
           </button>
