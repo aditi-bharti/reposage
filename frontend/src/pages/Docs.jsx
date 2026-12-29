@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getDocs, getDocsProgress } from "../api";
+import { downloadPdf } from "../pdf";
 
 export default function Docs() {
   const { repoId } = useParams();
@@ -50,6 +51,7 @@ export default function Docs() {
           <div className="flex gap-2">
             <button onClick={() => load(true)} className={button}>Regenerate</button>
             {text && <button onClick={download} className={button}>Download .md</button>}
+            {text && <button onClick={() => downloadPdf("doc-content")} className={button}>Download PDF</button>}
           </div>
         )}
       </PageHeader>
@@ -62,9 +64,11 @@ export default function Docs() {
             </p>
           )}
           {text && (
-            <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
-              {text}
-            </pre>
+            <div id="doc-content">
+              <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
+                {text}
+              </pre>
+            </div>
           )}
         </div>
       </div>
