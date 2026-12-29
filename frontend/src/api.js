@@ -46,3 +46,4 @@ export const getDocsProgress = (repoId) => request(`/documentation/${repoId}/pro
 export const getChatHistory = (repoId) => request(`/chat/history/${repoId}`);
 export const clearChatHistory = (repoId) =>
   request(`/chat/history/${repoId}`, { method: "DELETE" });
+export const getRiskHistory = (repoId) => request(`/risk/${repoId}/history`);

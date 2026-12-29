@@ -80,3 +80,13 @@ class ChatMessage(Base):
     answer: Mapped[str] = mapped_column(Text)
     sources: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+class RiskHistory(Base):
+    __tablename__ = "risk_history"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repo_id: Mapped[int] = mapped_column(index=True)
+    commit: Mapped[str]
+    average: Mapped[float]
+    flagged: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(default=now)

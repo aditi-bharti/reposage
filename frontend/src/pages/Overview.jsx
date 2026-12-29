@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getOverview } from "../api";
+import RiskTrend from "../components/RiskTrend";
 
 const LANG_COLORS = ["#5eead4", "#818cf8", "#38bdf8", "#c084fc", "#fbbf24"];
 
@@ -165,7 +166,7 @@ export default function Overview() {
               ))}
             </div>
           </section>
-
+          <RiskTrend repoId={repoId} />
           <div className="grid gap-4 md:grid-cols-2">
             <section
               className="fade-up rounded-lg border border-line bg-surface p-5"

@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from git import Repo
 
 from app.db import SessionLocal
-from app.models import Repository, RiskResult, now
+from app.models import Repository, RiskHistory, RiskResult, now
 from app.services.ingestion import ingest_repo
 from app.services.repo_cloner import REPOS_DIR, repo_folder_name
 from app.services.risk import predict_risk
@@ -31,6 +31,21 @@ def _add_changes(result: dict, old: dict | None) -> None:
         elif "change" in prev:
             f["change"] = prev["change"]
 
+def _save_point(db, repo_id: int, result: dict) -> None:
+    """Saves one chart point for each new commit."""
+    files, commit = result.get("files"), result.get("commit")
+    if not files or not commit:
+        return
+    last = db.query(RiskHistory).filter_by(repo_id=repo_id).order_by(RiskHistory.id.desc()).first()
+    if last and last.commit == commit:
+        return
+    db.add(RiskHistory(
+        repo_id=repo_id,
+        commit=commit,
+        average=round(sum(f["score"] for f in files) / len(files), 1),
+        flagged=sum(f["score"] >= 20 for f in files),
+    ))
+    db.flush()
 
 def run_job(repo_id: int, url: str) -> None:
     result, error = None, None
@@ -44,8 +59,12 @@ def run_job(repo_id: int, url: str) -> None:
         row = db.query(RiskResult).filter_by(repo_id=repo_id).first()
         if row is not None:
             if error is None:
-                _add_changes(result, json.loads(row.data) if row.data else None)
-                row.data = json.dumps(result)
+                old = json.loads(row.data) if row.data else None
+                if old:
+                    _save_point(db, repo_id, old)
+                _add_changes(result, old)
+                _save_point(db, repo_id, result)
+                row.data = json.dumps(result)     
             row.status = "failed" if error else "done"
             row.error = error
             row.updated_at = now()
@@ -132,3 +151,17 @@ def rerun_risk(repo_id: int, tasks: BackgroundTasks):
     url = _repo_url(repo_id)
     _start(repo_id, url, tasks)
     return {"status": "running"}
+
+@router.get("/{repo_id}/history")
+def risk_history(repo_id: int):
+    _repo_url(repo_id)
+    with SessionLocal() as db:
+        row = db.query(RiskResult).filter_by(repo_id=repo_id).first()
+        if row and row.data:
+            _save_point(db, repo_id, json.loads(row.data))
+            db.commit()
+        rows = db.query(RiskHistory).filter_by(repo_id=repo_id).order_by(RiskHistory.id).all()
+        return [
+            {"commit": r.commit[:7], "average": r.average, "flagged": r.flagged}
+            for r in rows
+        ]
