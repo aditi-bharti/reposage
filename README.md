@@ -10,6 +10,9 @@ Analyzes Python and Java GitHub repositories: chat with citations, dependency gr
 - Quality dashboard and secrets scan
 - Pull request gate (pass, warn, fail) with review
 - Generated documentation (saved, with progress and Regenerate) and onboarding guide
+- Risk trend chart across analyzed versions
+- PDF download for documentation and the risk report
+- GitHub Action that comments Pass, Warn or Fail on pull requests
 
 ## Stack
 FastAPI, SQLite, Qdrant, bge-small, Gemini, Tree-sitter, scikit-learn, XGBoost, SHAP, React, Vite, Tailwind
