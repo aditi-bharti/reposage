@@ -3,12 +3,13 @@
 Analyzes Python and Java GitHub repositories: chat with citations, dependency graph, bug-risk ranking and pull request checks. Runs locally.
 
 ## Features
-- Chat and semantic search over the code
-- Dependency graph, overview and repository comparison
+- Chat with saved history, and semantic search over the code
+- Dependency graph with circular dependency warnings, overview and repository comparison
 - Bug risk per file with reasons, Fix first list, function risk
+- Re-analyze to see how risk scores changed
 - Quality dashboard and secrets scan
 - Pull request gate (pass, warn, fail) with review
-- Generated documentation and onboarding guide
+- Generated documentation (saved, with progress and Regenerate) and onboarding guide
 
 ## Stack
 FastAPI, SQLite, Qdrant, bge-small, Gemini, Tree-sitter, scikit-learn, XGBoost, SHAP, React, Vite, Tailwind
