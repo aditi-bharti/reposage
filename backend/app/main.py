@@ -61,3 +61,4 @@ if DIST.exists():
         if path and file.is_file() and file.is_relative_to(DIST.resolve()):
             return FileResponse(file)
         return FileResponse(DIST / "index.html")
+# test
