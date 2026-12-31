@@ -44,7 +44,7 @@ export default function Compare() {
       .catch((e) => setError(e.message));
   }, []);
 
-    const picker = (value, set, label) => (
+  const picker = (value, set, label) => (
     <label className="block rounded-lg border border-line bg-surface p-4 text-[12px] text-muted">
       {label}
       <select
@@ -77,14 +77,25 @@ export default function Compare() {
         </div>
         {error && <p className="rounded-lg bg-surface p-4 text-[13px] text-danger">{error}</p>}
         {a && b ? (
-          <div className="rounded-lg border border-line bg-surface px-6 py-2">
-            {METRICS.map(([label, get]) => (
-              <div key={label} className="grid grid-cols-3 items-center border-b border-line py-3 last:border-0">
-                <span className="font-mono text-[18px] text-ink">{get(a)}</span>
-                <span className="text-center text-[13px] text-muted">{label}</span>
-                <span className="text-right font-mono text-[18px] text-ink">{get(b)}</span>
-              </div>
-            ))}
+          <div className="overflow-x-auto rounded-lg border border-line bg-surface px-6 py-2">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-line-strong text-[13px] text-muted">
+                  <th className="py-3">Metric</th>
+                  <th className="py-3 font-mono">{a.name}</th>
+                  <th className="py-3 font-mono">{b.name}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {METRICS.map(([label, get]) => (
+                  <tr key={label} className="border-b border-line last:border-0">
+                    <td className="py-3 text-[14px] text-muted">{label}</td>
+                    <td className="py-3 font-mono text-[17px] text-ink">{get(a)}</td>
+                    <td className="py-3 font-mono text-[17px] text-ink">{get(b)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           <p className="rounded-lg border border-line bg-surface p-10 text-center text-muted">
