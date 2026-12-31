@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getSecrets } from "../api";
 
@@ -22,15 +22,15 @@ export default function Secrets() {
   return (
     <div className="flex-1 overflow-y-auto p-6">
       <h1 className="text-[18px] font-semibold text-ink">Secrets scan</h1>
-      {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
-      {!data && !error && <p className="mt-3 text-[13px] text-muted">Scanning...</p>}
+      {error && <p className="mt-3 text-[15px] text-danger">{error}</p>}
+      {!data && !error && <p className="mt-3 text-[15px] text-muted">Scanning...</p>}
       {data && (
         <>
-          <p className="mt-1 text-[13px] text-muted">
+          <p className="mt-1 text-[15px] text-muted">
             {data.total} findings in {data.scanned} files (latest commit only)
           </p>
           {data.total > 0 && (
-            <table className="mt-4 w-full text-left text-[13px]">
+            <table className="mt-4 w-full text-left text-[15px]">
               <thead className="text-faint">
                 <tr>
                   <th className="py-2">Severity</th>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getFunctionRisk } from "../api";
@@ -23,11 +23,11 @@ export default function FunctionRisk() {
     <>
       <PageHeader title="Function risk" />
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-4 px-6 py-6">
-          {error && <p className="text-[13px] text-danger">{error}</p>}
-          {!error && !data && <p className="text-[13px] text-muted">Loading...</p>}
+        <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
+          {error && <p className="text-[15px] text-danger">{error}</p>}
+          {!error && !data && <p className="text-[15px] text-muted">Loading...</p>}
           {data && !funcs && (
-            <div className="rounded-lg border border-line bg-surface p-6 text-[13px] text-muted">
+            <div className="rounded-lg border border-line bg-surface p-6 text-[15px] text-muted">
               Risk results are not ready.{" "}
               <Link to={`/repos/${repoId}/risk`} className="text-accent hover:underline">
                 Open the Risk page
@@ -36,14 +36,14 @@ export default function FunctionRisk() {
             </div>
           )}
           {funcs && funcs.length === 0 && (
-            <p className="text-[13px] text-muted">No functions found.</p>
+            <p className="text-[15px] text-muted">No functions found.</p>
           )}
           {funcs && funcs.length > 0 && (
             <>
               <section className="overflow-x-auto rounded-lg border border-line bg-surface">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[15px]">
                   <thead>
-                    <tr className="border-b border-line text-xs text-muted">
+                    <tr className="border-b border-line text-[14px] text-muted">
                       <th className="px-4 py-2 font-medium">#</th>
                       <th className="px-4 py-2 font-medium">Function</th>
                       <th className="px-4 py-2 font-medium">File</th>
@@ -60,8 +60,8 @@ export default function FunctionRisk() {
                         className="border-b border-line last:border-0 hover:bg-white/5"
                       >
                         <td className="px-4 py-2 font-mono text-muted tabular-nums">{i + 1}</td>
-                        <td className="px-4 py-2 font-mono text-[12px]">{f.name}</td>
-                        <td className="px-4 py-2 font-mono text-[12px] text-muted" title={f.file}>
+                        <td className="px-4 py-2 font-mono text-[14px]">{f.name}</td>
+                        <td className="px-4 py-2 font-mono text-[14px] text-muted" title={f.file}>
                           {f.file.split("/").slice(-2).join("/")}:{f.start_line}
                         </td>
                         <td className="w-40 px-4 py-2">
@@ -72,7 +72,7 @@ export default function FunctionRisk() {
                                 style={{ width: `${(f.score / top) * 100}%` }}
                               />
                             </div>
-                            <span className="w-10 text-right font-mono text-[12px] tabular-nums">
+                            <span className="w-10 text-right font-mono text-[14px] tabular-nums">
                               {f.score.toFixed(1)}
                             </span>
                           </div>
@@ -85,7 +85,7 @@ export default function FunctionRisk() {
                   </tbody>
                 </table>
               </section>
-              <p className="text-[12px] text-muted">
+              <p className="text-[14px] text-muted">
                 Score is the file&apos;s risk score multiplied by how complex and long the function
                 is compared with the other functions in that file. Only the 25 riskiest files are
                 scanned. This is a ranking aid, not a trained function-level model.

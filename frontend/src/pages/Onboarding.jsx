@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
@@ -30,7 +30,7 @@ export default function Onboarding() {
     URL.revokeObjectURL(url);
   }
 
-  const button = "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted hover:text-ink";
+  const button = "rounded-md border border-line-strong px-3 py-1 text-[15px] text-muted hover:text-ink";
 
   return (
     <>
@@ -44,9 +44,9 @@ export default function Onboarding() {
       </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-3xl px-6 py-6">
-          {error && <p className="text-[13px] text-danger">{error}</p>}
+          {error && <p className="text-[15px] text-danger">{error}</p>}
           {!error && !text && (
-            <p className="text-[13px] text-muted">Loading the guide. The first time can take a minute.</p>
+            <p className="text-[15px] text-muted">Loading the guide. The first time can take a minute.</p>
           )}
           {text && (
             <article className="chat-md fade-up rounded-lg border border-line bg-surface p-6 text-[14px]">

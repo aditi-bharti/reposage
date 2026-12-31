@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { NavLink, Outlet, useMatch } from "react-router-dom";
 import {
   Activity,
@@ -40,7 +40,7 @@ const API_STATES = {
   offline: { dot: "bg-danger", text: "API unreachable" },
 };
 
-const item = "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors";
+const item = "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[15px] transition-colors";
 const linkClass = ({ isActive }) =>
   `${item} ${
     isActive ? "bg-white/10 font-medium text-ink" : "text-muted hover:bg-white/5 hover:text-ink"
@@ -72,44 +72,44 @@ export default function Layout() {
 
   return (
     <div className="flex h-full">
-      <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-surface">
-        <div className="flex h-12 items-center border-b border-line px-4 text-[15px] font-semibold tracking-tight">
+      <aside className="flex w-72 shrink-0 flex-col border-r border-line bg-surface">
+        <div className="flex h-12 items-center border-b border-line px-4 text-[17px] font-semibold tracking-tight">
           RepoSage
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
           <NavLink to="/" end className={linkClass}>
-            <Home size={16} strokeWidth={1.75} />
+            <Home size={20} strokeWidth={1.75} />
             Home
           </NavLink>
           <NavLink to="/repositories" className={linkClass}>
-            <Database size={16} strokeWidth={1.75} />
+            <Database size={20} strokeWidth={1.75} />
             Repositories
           </NavLink>
           <NavLink to="/compare" className={linkClass}>
-             <Columns2 size={16} strokeWidth={1.75} />
+             <Columns2 size={20} strokeWidth={1.75} />
             Compare
           </NavLink>
 
           {repoId && (
             <>
               <div className="px-2.5 pb-1 pt-4">
-                <div className="text-[11px] font-medium uppercase tracking-wide text-faint">
+                <div className="text-[13px] font-medium uppercase tracking-wide text-faint">
                   Repository
                 </div>
-                <div className="mt-0.5 truncate font-mono text-[12px] text-ink">
+                <div className="mt-0.5 truncate font-mono text-[14px] text-ink">
                   {repoName || "..."}
                 </div>
               </div>
               {repoNav.map(({ label, icon: Icon, path }) => (
                 <NavLink key={label} to={`/repos/${repoId}/${path}`} className={linkClass}>
-                  <Icon size={16} strokeWidth={1.75} />
+                  <Icon size={20} strokeWidth={1.75} />
                   {label}
                 </NavLink>
               ))}
             </>
           )}
         </nav>
-        <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+        <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-[14px] text-muted">
           <span className={`h-2 w-2 rounded-full ${state.dot}`} />
           {state.text}
         </div>

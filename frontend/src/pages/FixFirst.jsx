@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getFixFirst } from "../api";
@@ -25,7 +25,7 @@ export default function FixFirst() {
     <>
       <PageHeader title="Fix first">
         {all && (
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-muted">
+          <label className="flex cursor-pointer items-center gap-2 text-[15px] text-muted">
             <input
               type="checkbox"
               checked={onlyUntested}
@@ -37,11 +37,11 @@ export default function FixFirst() {
         )}
       </PageHeader>
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-4 px-6 py-6">
-          {error && <p className="text-[13px] text-danger">{error}</p>}
-          {!error && !data && <p className="text-[13px] text-muted">Loading...</p>}
+        <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
+          {error && <p className="text-[15px] text-danger">{error}</p>}
+          {!error && !data && <p className="text-[15px] text-muted">Loading...</p>}
           {data && !all && (
-            <div className="rounded-lg border border-line bg-surface p-6 text-[13px] text-muted">
+            <div className="rounded-lg border border-line bg-surface p-6 text-[15px] text-muted">
               Risk results are not ready.{" "}
               <Link to={`/repos/${repoId}/risk`} className="text-accent hover:underline">
                 Open the Risk page
@@ -50,20 +50,20 @@ export default function FixFirst() {
             </div>
           )}
           {all && all.length === 0 && (
-            <p className="text-[13px] text-muted">No files with history found.</p>
+            <p className="text-[15px] text-muted">No files with history found.</p>
           )}
           {all && all.length > 0 && (
             <>
-              <div className="rounded-lg border border-line bg-surface px-5 py-4 text-[13px]">
+              <div className="rounded-lg border border-line bg-surface px-5 py-4 text-[15px]">
                 <span className="font-mono text-2xl font-semibold tabular-nums text-danger">
                   {untestedHigh}
                 </span>{" "}
                 <span className="text-muted">high-risk files have no test that imports them.</span>
               </div>
               <section className="overflow-x-auto rounded-lg border border-line bg-surface">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[15px]">
                   <thead>
-                    <tr className="border-b border-line text-xs text-muted">
+                    <tr className="border-b border-line text-[14px] text-muted">
                       <th className="px-4 py-2 font-medium">#</th>
                       <th className="px-4 py-2 font-medium">File</th>
                       <th className="px-4 py-2 font-medium">Priority</th>
@@ -77,7 +77,7 @@ export default function FixFirst() {
                     {files.map((f, i) => (
                       <tr key={f.path} className="border-b border-line last:border-0 hover:bg-white/5">
                         <td className="px-4 py-2 font-mono text-muted tabular-nums">{i + 1}</td>
-                        <td className="px-4 py-2 font-mono text-[12px]" title={f.path}>
+                        <td className="px-4 py-2 font-mono text-[14px]" title={f.path}>
                           {f.path.split("/").slice(-2).join("/")}
                         </td>
                         <td className="w-40 px-4 py-2">
@@ -88,7 +88,7 @@ export default function FixFirst() {
                                 style={{ width: `${f.priority}%` }}
                               />
                             </div>
-                            <span className="w-10 text-right font-mono text-[12px] tabular-nums">
+                            <span className="w-10 text-right font-mono text-[14px] tabular-nums">
                               {f.priority.toFixed(0)}
                             </span>
                           </div>
@@ -110,7 +110,7 @@ export default function FixFirst() {
                   </tbody>
                 </table>
               </section>
-              <p className="text-[12px] text-muted">
+              <p className="text-[14px] text-muted">
                 Priority is the risk score multiplied by the number of files that depend on the file
                 (directly or indirectly), scaled so the top file is 100. Tests counts test files
                 that import the file directly.

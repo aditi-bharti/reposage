@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Background, Controls, MarkerType, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -30,7 +30,7 @@ function PathList({ title, items, onPick }) {
   if (!items.length) return null;
   return (
     <div className="border-b border-line px-4 py-3">
-      <div className="mb-1.5 text-xs font-medium text-muted">
+      <div className="mb-1.5 text-[14px] font-medium text-muted">
         {title} ({items.length})
       </div>
       <ul className="max-h-44 space-y-0.5 overflow-y-auto">
@@ -40,7 +40,7 @@ function PathList({ title, items, onPick }) {
               type="button"
               onClick={() => onPick(p)}
               title={p}
-              className="block w-full truncate rounded px-1.5 py-0.5 text-left font-mono text-[12px] text-accent hover:bg-canvas"
+              className="block w-full truncate rounded px-1.5 py-0.5 text-left font-mono text-[14px] text-accent hover:bg-canvas"
             >
               {baseName(p)}
             </button>
@@ -179,7 +179,7 @@ export default function Graph() {
     <>
       <PageHeader title="Dependency graph">
         {data && (
-          <span className="text-xs text-muted">
+          <span className="text-[14px] text-muted">
             {data.nodes.length} files, {data.edges.length} dependencies
             {data.cycles.length ? `, ${data.cycles.length} circular groups` : ""}
           </span>
@@ -196,7 +196,7 @@ export default function Graph() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Find a file"
                 spellCheck={false}
-                className="h-8 w-full rounded-md border border-line-strong bg-surface pl-8 pr-2 font-mono text-[12px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent"
+                className="h-8 w-full rounded-md border border-line-strong bg-surface pl-8 pr-2 font-mono text-[14px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent"
               />
               {matches.length > 0 && (
                 <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-md border border-line bg-surface shadow-sm">
@@ -205,7 +205,7 @@ export default function Graph() {
                       <button
                         type="button"
                         onClick={() => pick(m.id)}
-                        className="block w-full truncate px-3 py-1.5 text-left font-mono text-[12px] hover:bg-canvas"
+                        className="block w-full truncate px-3 py-1.5 text-left font-mono text-[14px] hover:bg-canvas"
                       >
                         {m.id}
                       </button>
@@ -219,18 +219,18 @@ export default function Graph() {
               <button
                 type="button"
                 onClick={() => setFocus(null)}
-                className="flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 text-[13px] hover:bg-canvas"
+                className="flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 text-[15px] hover:bg-canvas"
               >
                 <X size={14} />
                 Back to overview
               </button>
             ) : (
-              <label className="flex items-center gap-2 text-[13px] text-muted">
+              <label className="flex items-center gap-2 text-[15px] text-muted">
                 Show top
                 <select
                   value={size}
                   onChange={(e) => setSize(Number(e.target.value))}
-                  className="h-8 rounded-md border border-line-strong bg-surface px-2 text-[13px] text-ink outline-none"
+                  className="h-8 rounded-md border border-line-strong bg-surface px-2 text-[15px] text-ink outline-none"
                 >
                   {OVERVIEW_SIZES.map((s) => (
                     <option key={s} value={s}>
@@ -244,10 +244,10 @@ export default function Graph() {
           </div>
 
           <div className="min-h-0 flex-1 bg-canvas">
-            {error && <p className="p-6 text-[13px] text-danger">{error}</p>}
-            {!error && !data && <p className="p-6 text-[13px] text-muted">Loading...</p>}
+            {error && <p className="p-6 text-[15px] text-danger">{error}</p>}
+            {!error && !data && <p className="p-6 text-[15px] text-muted">Loading...</p>}
             {data && !hasData && (
-              <p className="p-6 text-[13px] text-muted">This repository has no supported source files.</p>
+              <p className="p-6 text-[15px] text-muted">This repository has no supported source files.</p>
             )}
             {hasData && (
               <ReactFlow
@@ -270,12 +270,12 @@ export default function Graph() {
         </section>
 
         <aside className="hidden w-[360px] shrink-0 flex-col overflow-y-auto border-l border-line bg-surface lg:flex">
-          <div className="flex h-10 shrink-0 items-center border-b border-line px-4 text-xs font-medium text-muted">
+          <div className="flex h-10 shrink-0 items-center border-b border-line px-4 text-[14px] font-medium text-muted">
             {focus ? "Selected file" : "Most depended-on files"}
           </div>
           {!focus && data?.cycles.length > 0 && (
             <div className="shrink-0 border-b border-line">
-              <p className="px-4 pt-3 text-[13px] font-medium text-danger">
+              <p className="px-4 pt-3 text-[15px] font-medium text-danger">
                 Warning: {data.cycles.length} circular dependency group(s)
               </p>
               <div className="max-h-64 overflow-y-auto">
@@ -288,7 +288,7 @@ export default function Graph() {
           {focus && detail ? (
             <>
               <div className="border-b border-line px-4 py-3">
-                <div className="break-all font-mono text-[12px]">{detail.path}</div>
+                <div className="break-all font-mono text-[14px]">{detail.path}</div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   {[
                     ["Used by", detail.dependents.length],
@@ -297,12 +297,12 @@ export default function Graph() {
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-md border border-line py-2">
                       <div className="text-base font-semibold tabular-nums">{value}</div>
-                      <div className="text-[11px] text-muted">{label}</div>
+                      <div className="text-[13px] text-muted">{label}</div>
                     </div>
                   ))}
                 </div>
                 {detail.in_cycle && (
-                  <p className="mt-3 text-[12px] text-danger">Part of a circular dependency group.</p>
+                  <p className="mt-3 text-[14px] text-danger">Part of a circular dependency group.</p>
                 )}
               </div>
               <PathList title="Used by" items={detail.dependents} onPick={pick} />
@@ -310,7 +310,7 @@ export default function Graph() {
               <PathList title="Tests that import it" items={detail.tested_by} onPick={() => {}} />
             </>
           ) : focus ? (
-            <p className="p-4 text-[13px] text-muted">Loading...</p>
+            <p className="p-4 text-[15px] text-muted">Loading...</p>
           ) : hasData ? (
             <ul className="py-1">
               {[...data.nodes]
@@ -323,10 +323,10 @@ export default function Graph() {
                       onClick={() => pick(n.id)}
                       className="flex w-full items-center justify-between gap-3 px-4 py-1.5 text-left hover:bg-canvas"
                     >
-                      <span className="truncate font-mono text-[12px]" title={n.id}>
+                      <span className="truncate font-mono text-[14px]" title={n.id}>
                         {baseName(n.id)}
                       </span>
-                      <span className="shrink-0 text-xs tabular-nums text-muted">{n.dependents}</span>
+                      <span className="shrink-0 text-[14px] tabular-nums text-muted">{n.dependents}</span>
                     </button>
                   </li>
                 ))}

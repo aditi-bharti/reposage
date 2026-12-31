@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getDocs, getDocsProgress } from "../api";
@@ -42,7 +42,7 @@ export default function Docs() {
     URL.revokeObjectURL(url);
   }
 
-  const button = "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted hover:text-ink";
+  const button = "rounded-md border border-line-strong px-3 py-1 text-[15px] text-muted hover:text-ink";
 
   return (
     <>
@@ -56,16 +56,16 @@ export default function Docs() {
         )}
       </PageHeader>
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-4xl px-6 py-6">
-          {error && <p className="text-[13px] text-danger">{error}</p>}
+        <div className="mx-auto max-w-6xl px-6 py-6">
+          {error && <p className="text-[15px] text-danger">{error}</p>}
           {!error && !text && (
-            <p className="text-[13px] text-muted">
+            <p className="text-[15px] text-muted">
               {progress || "Loading documentation. The first time can take a few minutes."}
             </p>
           )}
           {text && (
             <div id="doc-content">
-              <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[12px] leading-relaxed">
+              <pre className="whitespace-pre-wrap rounded-lg border border-line bg-surface p-5 font-mono text-[14px] leading-relaxed">
                 {text}
               </pre>
             </div>

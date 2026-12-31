@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { ArrowUp, Loader2 } from "lucide-react";
@@ -63,7 +63,7 @@ function Answer({ text, sources, onCite }) {
 function CodeBlock({ source }) {
   const lines = source.code.split("\n");
   return (
-    <pre className="overflow-auto py-3 font-mono text-[12px] leading-5">
+    <pre className="overflow-auto py-3 font-mono text-[14px] leading-5">
       {lines.map((line, i) => (
         <div key={i} className="flex px-3">
           <span className="w-10 shrink-0 select-none pr-3 text-right text-faint">
@@ -151,17 +151,17 @@ export default function Chat() {
         <section className="flex min-w-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-6 py-6">
             <div className="mx-auto max-w-2xl space-y-6">
-              {loadError && <p className="text-[13px] text-danger">{loadError}</p>}
+              {loadError && <p className="text-[15px] text-danger">{loadError}</p>}
               {repo && !ready && (
-                <p className="text-[13px] text-muted">
+                <p className="text-[15px] text-muted">
                   This repository is not ready yet (status: {repo.status}).
                 </p>
               )}
 
               {ready && messages.length === 0 && (
                 <div className="rounded-lg border border-line bg-surface p-5">
-                  <h2 className="text-sm font-semibold">Ask about this codebase</h2>
-                  <p className="mt-1 text-[13px] text-muted">
+                  <h2 className="text-base font-semibold">Ask about this codebase</h2>
+                  <p className="mt-1 text-[15px] text-muted">
                     Answers use only the code in the repository and cite the files and lines they
                     came from.
                   </p>
@@ -171,7 +171,7 @@ export default function Chat() {
                         key={s}
                         type="button"
                         onClick={() => send(s)}
-                        className="rounded-md border border-line-strong px-3 py-1.5 text-[13px] text-ink transition-colors hover:bg-canvas"
+                        className="rounded-md border border-line-strong px-3 py-1.5 text-[15px] text-ink transition-colors hover:bg-canvas"
                       >
                         {s}
                       </button>
@@ -186,7 +186,7 @@ export default function Chat() {
                     type="button"
                     onClick={clearHistory}
                     disabled={loading}
-                    className="text-xs text-muted hover:text-danger disabled:opacity-50"
+                    className="text-[14px] text-muted hover:text-danger disabled:opacity-50"
                   >
                     Clear history
                   </button>
@@ -195,13 +195,13 @@ export default function Chat() {
 
               {messages.map((m, i) => (
                 <div key={i}>
-                  <div className="mb-1 text-xs font-medium text-muted">
+                  <div className="mb-1 text-[14px] font-medium text-muted">
                     {m.role === "user" ? "You" : "RepoSage"}
                   </div>
                   {m.role === "user" ? (
                     <p className="whitespace-pre-wrap text-[13.5px] leading-6">{m.text}</p>
                   ) : m.error ? (
-                    <p className="text-[13px] text-danger">{m.text}</p>
+                    <p className="text-[15px] text-danger">{m.text}</p>
                   ) : (
                     <div className="rounded-lg border border-line bg-surface px-4 py-3 text-[13.5px]">
                       <Answer
@@ -215,7 +215,7 @@ export default function Chat() {
               ))}
 
               {loading && (
-                <div className="flex items-center gap-2 text-[13px] text-muted">
+                <div className="flex items-center gap-2 text-[15px] text-muted">
                   <Loader2 size={14} className="animate-spin" />
                   Searching the code and writing an answer...
                 </div>
@@ -244,7 +244,7 @@ export default function Chat() {
                 rows={1}
                 disabled={!ready}
                 placeholder={ready ? "Ask a question about the code" : "Repository not ready"}
-                className="max-h-40 min-h-9 flex-1 resize-none rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-canvas"
+                className="max-h-40 min-h-9 flex-1 resize-none rounded-md border border-line-strong bg-surface px-3 py-2 text-[15px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-canvas"
               />
               <button
                 type="submit"
@@ -252,14 +252,14 @@ export default function Chat() {
                 aria-label="Send"
                 className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <ArrowUp size={16} />
+                <ArrowUp size={20} />
               </button>
             </form>
           </div>
         </section>
 
         <aside className="hidden w-[440px] shrink-0 flex-col border-l border-line bg-surface lg:flex">
-          <div className="flex h-10 shrink-0 items-center border-b border-line px-4 text-xs font-medium text-muted">
+          <div className="flex h-10 shrink-0 items-center border-b border-line px-4 text-[14px] font-medium text-muted">
             Sources
           </div>
           {selected ? (
@@ -274,10 +274,10 @@ export default function Chat() {
                         i === selected.index ? "bg-canvas" : ""
                       }`}
                     >
-                      <span className="truncate font-mono text-[12px]">
+                      <span className="truncate font-mono text-[14px]">
                         {s.file_path}:{s.start_line}-{s.end_line}
                       </span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-[14px] text-muted">
                         {s.parent ? `${s.parent}.` : ""}
                         {s.name}
                       </span>
@@ -290,7 +290,7 @@ export default function Chat() {
               </div>
             </>
           ) : (
-            <p className="p-4 text-[13px] text-muted">Code cited in an answer appears here.</p>
+            <p className="p-4 text-[15px] text-muted">Code cited in an answer appears here.</p>
           )}
         </aside>
       </div>

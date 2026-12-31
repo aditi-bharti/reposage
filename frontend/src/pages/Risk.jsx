@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { analyzeRepo, getRepo, getRisk, rerunRisk } from "../api";
@@ -33,7 +33,7 @@ const FEATURE_LABELS = {
 };
 
 const BUTTON =
-  "rounded-md border border-line-strong px-3 py-1 text-[13px] text-muted transition-colors hover:text-ink disabled:opacity-50";
+  "rounded-md border border-line-strong px-3 py-1 text-[15px] text-muted transition-colors hover:text-ink disabled:opacity-50";
 
 function Change({ value }) {
   if (value === null) return "New";
@@ -135,11 +135,11 @@ export default function Risk() {
       </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
-          {fetchError && <p className="text-[13px] text-danger">{fetchError}</p>}
+          {fetchError && <p className="text-[15px] text-danger">{fetchError}</p>}
           {state.status === "running" && !fetchError && (
             <div className="rounded-lg border border-line bg-surface p-6">
-              <p className="text-sm font-semibold">Calculating risk in the background</p>
-              <p className="mt-1 text-[13px] text-muted">
+              <p className="text-base font-semibold">Calculating risk in the background</p>
+              <p className="mt-1 text-[15px] text-muted">
                 Reading commit history. You can leave this page and come back; the result is saved.
               </p>
               <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
@@ -148,17 +148,17 @@ export default function Risk() {
             </div>
           )}
           {state.status === "failed" && (
-            <p className="text-[13px] text-danger">Risk calculation failed: {state.error}</p>
+            <p className="text-[15px] text-danger">Risk calculation failed: {state.error}</p>
           )}
           {files && files.length === 0 && (
-            <p className="text-[13px] text-muted">No Python or Java files with history found.</p>
+            <p className="text-[15px] text-muted">No Python or Java files with history found.</p>
           )}
           {files && files.length > 0 && (
             <>
               <section className="overflow-x-auto rounded-lg border border-line bg-surface">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[15px]">
                   <thead>
-                    <tr className="border-b border-line text-xs text-muted">
+                    <tr className="border-b border-line text-[14px] text-muted">
                       <th className="px-4 py-2 font-medium">File</th>
                       <th className="px-4 py-2 font-medium">Level</th>
                       <th className="px-4 py-2 text-right font-medium">Change</th>
@@ -173,7 +173,7 @@ export default function Risk() {
                   <tbody>
                     {files.slice(0, 50).map((f) => (
                       <tr key={f.path} className="border-b border-line last:border-0 hover:bg-white/5">
-                        <td className="px-4 py-2 font-mono text-[12px]" title={f.path}>
+                        <td className="px-4 py-2 font-mono text-[14px]" title={f.path}>
                           {f.path.split("/").slice(-2).join("/")}
                         </td>
                         <td className={`px-4 py-2 ${f.level === "High" ? "text-danger" : "text-muted"}`}>
@@ -208,7 +208,7 @@ export default function Risk() {
                   </tbody>
                 </table>
               </section>
-              <p className="text-[12px] text-muted">
+              <p className="text-[14px] text-muted">
                 Files are ranked by the model&apos;s estimate of needing a bug fix in the next 180
                 days. The score is a calibrated probability (percent chance of a bug fix in that
                 period). Red tags raise a file&apos;s score and green tags lower it (SHAP). If the

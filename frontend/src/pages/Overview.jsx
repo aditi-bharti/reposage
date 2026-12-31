@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getOverview } from "../api";
@@ -28,7 +28,7 @@ function BarList({ rows, labelKey, valueKey, unit }) {
     <div className="space-y-3">
       {rows.map((r) => (
         <div key={r[labelKey]}>
-          <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
             <span className="truncate font-mono" title={r[labelKey]}>
               {r[labelKey]}
             </span>
@@ -65,7 +65,7 @@ export default function Overview() {
     return (
       <>
         <PageHeader title="Overview" />
-        <p className="p-6 text-[13px] text-danger">{error}</p>
+        <p className="p-6 text-[15px] text-danger">{error}</p>
       </>
     );
   }
@@ -73,7 +73,7 @@ export default function Overview() {
     return (
       <>
         <PageHeader title="Overview" />
-        <p className="p-6 text-[13px] text-muted">Loading...</p>
+        <p className="p-6 text-[15px] text-muted">Loading...</p>
       </>
     );
   }
@@ -101,14 +101,14 @@ export default function Overview() {
     <>
       <PageHeader title="Overview" />
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
           <section className="fade-up">
             <h2 className="font-mono text-2xl font-semibold tracking-tight">{data.name}</h2>
             <a
               href={data.url}
               target="_blank"
               rel="noreferrer"
-              className="mt-1 inline-block text-[13px] text-muted hover:text-accent hover:underline"
+              className="mt-1 inline-block text-[15px] text-muted hover:text-accent hover:underline"
             >
               {data.url}
             </a>
@@ -121,7 +121,7 @@ export default function Overview() {
                 className="fade-up rounded-lg border border-line bg-surface p-5"
                 style={{ animationDelay: `${60 + i * 70}ms` }}
               >
-                <div className="text-xs text-muted">{s.label}</div>
+                <div className="text-[14px] text-muted">{s.label}</div>
                 <div className="mt-2 font-mono text-3xl font-semibold tabular-nums">
                   <CountUp value={s.value} />
                 </div>
@@ -134,8 +134,8 @@ export default function Overview() {
             style={{ animationDelay: "300ms" }}
           >
             <div className="flex items-baseline justify-between">
-              <h3 className="text-sm font-semibold">Languages</h3>
-              <span className="text-xs text-muted">
+              <h3 className="text-base font-semibold">Languages</h3>
+              <span className="text-[14px] text-muted">
                 {data.test_files} test files ({testShare}% of files)
               </span>
             </div>
@@ -151,7 +151,7 @@ export default function Overview() {
                 />
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
               {data.languages.map((l, i) => (
                 <span key={l.language} className="flex items-center gap-2 text-muted">
                   <span
@@ -172,16 +172,16 @@ export default function Overview() {
               className="fade-up rounded-lg border border-line bg-surface p-5"
               style={{ animationDelay: "380ms" }}
             >
-              <h3 className="mb-4 text-sm font-semibold">Largest files</h3>
+              <h3 className="mb-4 text-base font-semibold">Largest files</h3>
               <BarList rows={data.largest_files} labelKey="path" valueKey="lines" unit="lines" />
             </section>
             <section
               className="fade-up rounded-lg border border-line bg-surface p-5"
               style={{ animationDelay: "440ms" }}
             >
-              <h3 className="mb-4 text-sm font-semibold">Most depended-on files</h3>
+              <h3 className="mb-4 text-base font-semibold">Most depended-on files</h3>
               {data.most_depended_on.length === 0 ? (
-                <p className="text-[13px] text-muted">No dependencies found.</p>
+                <p className="text-[15px] text-muted">No dependencies found.</p>
               ) : (
                 <BarList
                   rows={data.most_depended_on}
@@ -201,7 +201,7 @@ export default function Overview() {
               <Link
                 key={l.to}
                 to={`/repos/${repoId}/${l.to}`}
-                className="card-hover rounded-lg border border-line bg-surface px-4 py-3 text-[13px] font-medium hover:text-accent"
+                className="card-hover rounded-lg border border-line bg-surface px-4 py-3 text-[15px] font-medium hover:text-accent"
               >
                 {l.label}
               </Link>

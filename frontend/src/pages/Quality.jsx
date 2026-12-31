@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { getQuality } from "../api";
@@ -8,9 +8,9 @@ const baseName = (p) => p.split("/").pop();
 function Card({ label, value, hint }) {
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <div className="text-xs text-muted">{label}</div>
+      <div className="text-[14px] text-muted">{label}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
-      {hint && <div className="mt-0.5 text-[11px] text-faint">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[13px] text-faint">{hint}</div>}
     </div>
   );
 }
@@ -18,7 +18,7 @@ function Card({ label, value, hint }) {
 function Section({ title, children }) {
   return (
     <section className="rounded-lg border border-line bg-surface">
-      <div className="border-b border-line px-5 py-3 text-sm font-semibold">{title}</div>
+      <div className="border-b border-line px-5 py-3 text-base font-semibold">{title}</div>
       {children}
     </section>
   );
@@ -42,11 +42,11 @@ export default function Quality() {
     <>
       <PageHeader title="Code quality" />
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-6 px-6 py-6">
-          {error && <p className="text-[13px] text-danger">{error}</p>}
-          {!error && !data && <p className="text-[13px] text-muted">Analyzing...</p>}
+        <div className="mx-auto max-w-6xl space-y-6 px-6 py-6">
+          {error && <p className="text-[15px] text-danger">{error}</p>}
+          {!error && !data && <p className="text-[15px] text-muted">Analyzing...</p>}
           {s && s.files === 0 && (
-            <p className="text-[13px] text-muted">This repository has no supported source files.</p>
+            <p className="text-[15px] text-muted">This repository has no supported source files.</p>
           )}
           {s && s.files > 0 && (
             <>
@@ -62,7 +62,7 @@ export default function Quality() {
               <Section title="Function complexity">
                 <div className="space-y-2 px-5 py-4">
                   {data.histogram.map((b) => (
-                    <div key={b.label} className="flex items-center gap-3 text-[13px]">
+                    <div key={b.label} className="flex items-center gap-3 text-[15px]">
                       <span className="w-12 shrink-0 text-muted">{b.label}</span>
                       <div className="h-4 flex-1 rounded bg-canvas">
                         <div
@@ -77,9 +77,9 @@ export default function Quality() {
               </Section>
 
               <Section title="Most complex functions">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[15px]">
                   <thead>
-                    <tr className="border-b border-line text-xs text-muted">
+                    <tr className="border-b border-line text-[14px] text-muted">
                       <th className="px-5 py-2 font-medium">Function</th>
                       <th className="px-5 py-2 font-medium">File</th>
                       <th className="px-5 py-2 text-right font-medium">Line</th>
@@ -90,8 +90,8 @@ export default function Quality() {
                   <tbody>
                     {data.hotspots.map((h) => (
                       <tr key={`${h.path}:${h.line}`} className="border-b border-line last:border-0 hover:bg-canvas">
-                        <td className="px-5 py-2 font-mono text-[12px]">{h.name}</td>
-                        <td className="px-5 py-2 font-mono text-[12px] text-muted" title={h.path}>
+                        <td className="px-5 py-2 font-mono text-[14px]">{h.name}</td>
+                        <td className="px-5 py-2 font-mono text-[14px] text-muted" title={h.path}>
                           {baseName(h.path)}
                         </td>
                         <td className="px-5 py-2 text-right tabular-nums text-muted">{h.line}</td>
@@ -104,9 +104,9 @@ export default function Quality() {
               </Section>
 
               <Section title="Folders">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[15px]">
                   <thead>
-                    <tr className="border-b border-line text-xs text-muted">
+                    <tr className="border-b border-line text-[14px] text-muted">
                       <th className="px-5 py-2 font-medium">Folder</th>
                       <th className="px-5 py-2 text-right font-medium">Files</th>
                       <th className="px-5 py-2 text-right font-medium">Code lines</th>
@@ -116,7 +116,7 @@ export default function Quality() {
                   <tbody>
                     {data.folders.map((f) => (
                       <tr key={f.folder} className="border-b border-line last:border-0 hover:bg-canvas">
-                        <td className="px-5 py-2 font-mono text-[12px]" title={f.folder}>
+                        <td className="px-5 py-2 font-mono text-[14px]" title={f.folder}>
                           {f.folder.split("/").slice(-3).join("/")}
                         </td>
                         <td className="px-5 py-2 text-right tabular-nums text-muted">{f.files}</td>
@@ -130,11 +130,11 @@ export default function Quality() {
 
               <Section title="Duplicated code">
                 {data.duplicates.length === 0 ? (
-                  <p className="px-5 py-6 text-[13px] text-muted">No duplicated blocks found.</p>
+                  <p className="px-5 py-6 text-[15px] text-muted">No duplicated blocks found.</p>
                 ) : (
-                  <table className="w-full text-left text-[13px]">
+                  <table className="w-full text-left text-[15px]">
                     <thead>
-                      <tr className="border-b border-line text-xs text-muted">
+                      <tr className="border-b border-line text-[14px] text-muted">
                         <th className="px-5 py-2 font-medium">File</th>
                         <th className="px-5 py-2 font-medium">Shares code with</th>
                         <th className="px-5 py-2 text-right font-medium">About lines</th>
@@ -143,8 +143,8 @@ export default function Quality() {
                     <tbody>
                       {data.duplicates.map((d) => (
                         <tr key={`${d.a}|${d.b}`} className="border-b border-line last:border-0 hover:bg-canvas">
-                          <td className="px-5 py-2 font-mono text-[12px]" title={d.a}>{baseName(d.a)}</td>
-                          <td className="px-5 py-2 font-mono text-[12px]" title={d.b}>{baseName(d.b)}</td>
+                          <td className="px-5 py-2 font-mono text-[14px]" title={d.a}>{baseName(d.a)}</td>
+                          <td className="px-5 py-2 font-mono text-[14px]" title={d.b}>{baseName(d.b)}</td>
                           <td className="px-5 py-2 text-right tabular-nums">{d.lines}</td>
                         </tr>
                       ))}
@@ -153,7 +153,7 @@ export default function Quality() {
                 )}
               </Section>
 
-              <p className="pb-2 text-[12px] text-muted">
+              <p className="pb-2 text-[14px] text-muted">
                 Score = 100 minus penalties for functions over 50 lines, functions with complexity above 10,
                 and duplicated code. Test files are excluded.
               </p>
