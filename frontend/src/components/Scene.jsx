@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 
 const SKIES = {
-  summer: { day: ["#1d6fb8", "#e9b44c"], evening: ["#43246b", "#e8663d"], night: ["#050a24", "#1b3a5c"] },
-  monsoon: { day: ["#33556b", "#6f8f94"], evening: ["#2b2d4f", "#80566b"], night: ["#060d17", "#1c2f3d"] },
-  autumn: { day: ["#35648f", "#c98a4b"], evening: ["#3d1f4a", "#b5502f"], night: ["#0d0a1f", "#3a2438"] },
-  winter: { day: ["#4a7ba6", "#b8cfdd"], evening: ["#2c3563", "#a5708c"], night: ["#040916", "#1e3550"] },
-  spring: { day: ["#2f7fb0", "#c7a0c4"], evening: ["#48306b", "#d9707f"], night: ["#0a0c26", "#32305a"] },
+  summer: { day: ["#14528a", "#8a6425"], evening: ["#43246b", "#e8663d"], night: ["#050a24", "#1b3a5c"] },
+  monsoon: { day: ["#263f4f", "#45646a"], evening: ["#2b2d4f", "#80566b"], night: ["#060d17", "#1c2f3d"] },
+  autumn: { day: ["#27496b", "#83552f"], evening: ["#3d1f4a", "#b5502f"], night: ["#0d0a1f", "#3a2438"] },
+  winter: { day: ["#2f567a", "#557590"], evening: ["#2c3563", "#a5708c"], night: ["#040916", "#1e3550"] },
+  spring: { day: ["#215c82", "#775a7d"], evening: ["#48306b", "#d9707f"], night: ["#0a0c26", "#32305a"] },
 };
 
 // colour, count, smallest size, size range, fall speed, sideways drift

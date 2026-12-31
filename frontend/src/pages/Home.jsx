@@ -11,9 +11,8 @@ function CountUp({ value }) {
   useEffect(() => {
     let frame;
     const start = performance.now();
-    const duration = 900;
     const tick = (now) => {
-      const p = Math.min((now - start) / duration, 1);
+      const p = Math.min((now - start) / 900, 1);
       setShown(Math.round(value * (1 - Math.pow(1 - p, 3))));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
@@ -83,31 +82,30 @@ export default function Home() {
     { label: "Code chunks", value: totalChunks },
   ];
 
+  const hour = new Date().getHours();
+  const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
+  const card = "rounded-2xl border border-line bg-surface";
+
   return (
     <>
       <PageHeader title="Home" />
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
-          <section className="fade-up">
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Understand any codebase in minutes.
-            </h2>
-            <p className="mt-2 max-w-xl text-[14px] text-muted">
-              Ask questions with citations, see dependencies, find risky files, and review pull
-              requests.
-            </p>
-            <form onSubmit={handleSubmit} className="mt-6 flex max-w-2xl gap-2">
+        <div className="mx-auto max-w-6xl space-y-5 px-6 py-6">
+          <section className={`fade-up ${card} p-8 text-center`}>
+            <p className="text-[13px] text-accent">{greeting}</p>
+            <h2 className="mt-1 text-3xl font-semibold tracking-tight">Understand any codebase in minutes.</h2>
+            <form onSubmit={handleSubmit} className="mx-auto mt-6 flex max-w-2xl gap-2">
               <input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://github.com/owner/repository"
                 spellCheck={false}
-                className="h-11 flex-1 rounded-lg border border-line-strong bg-surface px-4 font-mono text-[13px] outline-none placeholder:text-faint focus:border-accent focus:ring-1 focus:ring-accent"
+                className="h-12 flex-1 rounded-full border border-line-strong bg-[#0e1a24] px-5 font-mono text-[13px] outline-none placeholder:text-faint focus:border-accent"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-11 rounded-lg bg-accent px-5 text-[13px] font-medium transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-12 rounded-full bg-accent px-7 text-[13px] font-semibold hover:bg-accent-hover disabled:opacity-60"
               >
                 {submitting ? "Starting..." : "Analyze"}
               </button>
@@ -115,76 +113,52 @@ export default function Home() {
             {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
           </section>
 
-          <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {stats.map((s, i) => (
-              <div
-                key={s.label}
-                className="fade-up rounded-lg border border-line bg-surface p-5"
-                style={{ animationDelay: `${80 + i * 70}ms` }}
-              >
-                <div className="text-xs text-muted">{s.label}</div>
-                <div className="mt-2 font-mono text-3xl font-semibold tabular-nums">
-                  <CountUp value={s.value} />
-                </div>
-              </div>
-            ))}
-          </section>
-
-          <section>
-            <h3 className="mb-3 text-sm font-semibold">Recent repositories</h3>
-            {!loaded ? (
-              <p className="text-[13px] text-muted">Loading...</p>
-            ) : repos.length === 0 ? (
-              <div className="rounded-lg border border-line bg-surface p-8 text-center text-[13px] text-muted">
-                No repositories yet. Paste a GitHub URL above to begin.
-              </div>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {repos.slice(0, 6).map((r, i) => (
-                  <div
+          <div className="grid gap-5 lg:grid-cols-3">
+            <section className={`${card} p-5 lg:col-span-2`}>
+              <h3 className="mb-2 text-sm font-semibold">Recent repositories</h3>
+              {!loaded ? (
+                <p className="text-[13px] text-muted">Loading...</p>
+              ) : repos.length === 0 ? (
+                <p className="py-6 text-[13px] text-muted">No repositories yet. Paste a GitHub URL above to begin.</p>
+              ) : (
+                repos.slice(0, 6).map((r) => (
+                  <button
                     key={r.id}
-                    onClick={() => r.status === "done" && navigate(`/repos/${r.id}/overview`)}
-                    className={`fade-up card-hover rounded-lg border border-line bg-surface p-5 ${
-                      r.status === "done" ? "cursor-pointer" : ""
-                    }`}
-                    style={{ animationDelay: `${200 + i * 70}ms` }}
+                    disabled={r.status !== "done"}
+                    onClick={() => navigate(`/repos/${r.id}/overview`)}
+                    className="flex w-full items-center gap-4 border-b border-line py-3 text-left last:border-0 enabled:hover:text-accent"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="font-mono text-[13px] font-medium">{r.name}</div>
-                      <span
-                        className={`rounded border border-line px-2 py-0.5 text-xs ${
-                          r.status === "done"
-                            ? "text-ok"
-                            : r.status === "failed"
-                            ? "text-danger"
-                            : "text-accent"
-                        }`}
-                      >
-                        {r.status === "done"
-                          ? "Ready"
-                          : r.status === "failed"
-                          ? "Failed"
-                          : "Processing"}
-                      </span>
-                    </div>
-                    <div className="mt-4 flex gap-6 text-[13px] text-muted">
-                      <span>
-                        <span className="font-mono tabular-nums text-ink">{r.files}</span> files
-                      </span>
-                      <span>
-                        <span className="font-mono tabular-nums text-ink">{r.chunks}</span> chunks
-                      </span>
-                    </div>
-                    {r.status === "done" && (
-                      <span className="mt-4 inline-block text-[13px] font-medium text-accent">
-                        Open
-                      </span>
-                    )}
+                    <span className="flex-1 truncate font-mono text-[14px]">{r.name}</span>
+                    <span className="text-[12px] text-muted">{r.files} files, {r.chunks} chunks</span>
+                    <span
+                      className={`w-20 text-right text-[12px] ${
+                        r.status === "done" ? "text-ok" : r.status === "failed" ? "text-danger" : "text-accent"
+                      }`}
+                    >
+                      {r.status === "done" ? "Ready" : r.status === "failed" ? "Failed" : "Processing"}
+                    </span>
+                  </button>
+                ))
+              )}
+            </section>
+
+            <section className="grid grid-cols-2 content-start gap-3">
+              {stats.map((s) => (
+                <div key={s.label} className={`${card} p-4`}>
+                  <div className="font-mono text-2xl font-semibold tabular-nums">
+                    <CountUp value={s.value} />
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  <div className="mt-1 text-xs text-muted">{s.label}</div>
+                </div>
+              ))}
+              <button
+                onClick={() => navigate("/compare")}
+                className={`${card} col-span-2 p-4 text-left text-[13px] hover:text-accent`}
+              >
+                Compare two repositories
+              </button>
+            </section>
+          </div>
         </div>
       </div>
     </>
