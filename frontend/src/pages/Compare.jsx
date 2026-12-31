@@ -44,52 +44,54 @@ export default function Compare() {
       .catch((e) => setError(e.message));
   }, []);
 
-  const picker = (value, set) => (
-    <select
-      value={value}
-      onChange={(e) => {
-        setError("");
-        set(e.target.value);
-      }}
-      className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink"
-    >
-      <option value="">Select repository</option>
-      {repos.map((r) => (
-        <option key={r.id} value={r.id}>
-          {r.name}
-        </option>
-      ))}
-    </select>
+    const picker = (value, set, label) => (
+    <label className="block rounded-lg border border-line bg-surface p-4 text-[12px] text-muted">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => {
+          setError("");
+          set(e.target.value);
+        }}
+        className="mt-2 w-full rounded-md border border-line-strong bg-[#0e1a24] px-3 py-2 font-mono text-[15px] text-ink"
+      >
+        <option value="">Select repository</option>
+        {repos.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 
   return (
     <div className="flex-1 overflow-y-auto p-6">
-      <h1 className="text-[18px] font-semibold text-ink">Compare repositories</h1>
-      <div className="mt-4 flex gap-3">
-        {picker(first, setFirst)}
-        {picker(second, setSecond)}
-      </div>
-      {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
-      {a && b && (
-        <table className="mt-4 w-full max-w-2xl text-left text-[13px]">
-          <thead className="text-faint">
-            <tr>
-              <th className="py-2">Metric</th>
-              <th>{a.name}</th>
-              <th>{b.name}</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-center gap-5">
+        <h1 className="self-center rounded-lg bg-surface px-5 py-2 text-[24px] font-semibold text-ink">
+          Compare repositories
+        </h1>
+        <div className="grid gap-4 md:grid-cols-2">
+          {picker(first, setFirst, "First repository")}
+          {picker(second, setSecond, "Second repository")}
+        </div>
+        {error && <p className="rounded-lg bg-surface p-4 text-[13px] text-danger">{error}</p>}
+        {a && b ? (
+          <div className="rounded-lg border border-line bg-surface px-6 py-2">
             {METRICS.map(([label, get]) => (
-              <tr key={label} className="border-t border-line">
-                <td className="py-2 text-muted">{label}</td>
-                <td className="font-mono text-ink">{get(a)}</td>
-                <td className="font-mono text-ink">{get(b)}</td>
-              </tr>
+              <div key={label} className="grid grid-cols-3 items-center border-b border-line py-3 last:border-0">
+                <span className="font-mono text-[18px] text-ink">{get(a)}</span>
+                <span className="text-center text-[13px] text-muted">{label}</span>
+                <span className="text-right font-mono text-[18px] text-ink">{get(b)}</span>
+              </div>
             ))}
-          </tbody>
-        </table>
-      )}
+          </div>
+        ) : (
+          <p className="rounded-lg border border-line bg-surface p-10 text-center text-muted">
+            Choose two repositories to see them side by side.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

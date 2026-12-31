@@ -197,3 +197,13 @@ header {
   transform-origin: left;
   animation: bar-grow 0.9s ease-out both;
 }
+
+body::before,
+body::after {
+  display: none;
+}
+
+@theme {
+  --color-surface: rgba(12, 22, 32, 0.82);
+  --color-canvas: rgba(8, 14, 22, 0.55);
+}
