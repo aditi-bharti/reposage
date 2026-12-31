@@ -1,0 +1,11 @@
+model,validation_pr_auc,test_pr_auc,test_roc_auc,test_precision@10
+Extra Trees,0.425,0.397,0.822,0.413
+XGBoost,0.414,0.345,0.782,0.385
+Small XGBoost,0.414,0.36,0.81,0.408
+Small Random Forest,0.412,0.377,0.822,0.404
+"Logistic (log features, C=1)",0.412,0.415,0.83,0.409
+"Logistic (log features, C=0.1)",0.411,0.416,0.83,0.411
+Gradient Boosting,0.408,0.353,0.795,0.396
+Logistic Regression,0.392,0.394,0.803,0.404
+Random Forest,0.386,0.329,0.797,0.381
+Baseline: churn,0.296,0.331,0.797,0.392
